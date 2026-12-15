@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Sign In — Kannaiya Muthammal Thirumana Maligai</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #f5f5f7;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            color: #1d1d1f;
+            -webkit-font-smoothing: antialiased;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 390px;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 20px;
+            padding: 36px 30px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+        .login-logo {
+            height: 120px;
+            width: auto;
+            margin: 0 auto 14px;
+            display: block;
+        }
+        h1 {
+            font-size: 21px;
+            font-weight: 700;
+            margin: 0 0 6px;
+            letter-spacing: -0.02em;
+        }
+        .sub {
+            font-size: 13.5px;
+            color: #6e6e73;
+            margin: 0 0 24px;
+        }
+        .error {
+            background: rgba(255, 59, 48, 0.1);
+            color: #c62828;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+        .field {
+            text-align: left;
+            margin-bottom: 14px;
+        }
+        .field label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #6e6e73;
+            margin-bottom: 6px;
+        }
+        .field input {
+            width: 100%;
+            font-family: inherit;
+            font-size: 14.5px;
+            padding: 11px 12px;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            border-radius: 10px;
+            background: #fafafa;
+            outline: none;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .field input:focus {
+            border-color: #ff3b30;
+            background: #ffffff;
+        }
+        .submit-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 12px;
+            border: none;
+            border-radius: 999px;
+            background: #ff3b30;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .submit-btn:hover { background: #e0352b; }
+        .back-home {
+            display: inline-block;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #6e6e73;
+            text-decoration: none;
+        }
+        .back-home:hover { color: #1d1d1f; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <img class="login-logo" src="{% static 'events/images/logo.png' %}" alt="Maligai Logo">
+        <h1>Admin Sign In</h1>
+        <p class="sub">Manage hall bookings, photos, and inquiries</p>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="field">
+                <label for="id_username">Username</label>
+                <input type="text" id="id_username" name="username" required autofocus autocomplete="username">
+            </div>
+            <div class="field">
+                <label for="id_password">Password</label>
+                <input type="password" id="id_password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="submit-btn">Sign In</button>
+        </form>
+
+        <a class="back-home" href="{% url 'home' %}">&larr; Back to Website</a>
+    </div>
+</body>
+</html>

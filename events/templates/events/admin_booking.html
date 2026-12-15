@@ -1,0 +1,826 @@
+{% extends "events/admin_base.html" %}
+
+{% block title %}Book Event — Maligai Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .top-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .legend {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    .legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+    }
+
+    /* BookMyShow Horizontal Date Strip */
+    .date-strip-wrap {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 22px;
+    }
+
+    .date-strip {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        flex: 1;
+        padding: 2px;
+        scrollbar-width: thin;
+    }
+
+    .date-pill {
+        flex: 0 0 auto;
+        min-width: 66px;
+        padding: 10px 10px 8px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .date-pill:hover {
+        border-color: rgba(0, 0, 0, 0.22);
+        background: #fafafa;
+    }
+
+    .date-pill.active {
+        background: var(--red);
+        border-color: var(--red);
+        color: #ffffff;
+    }
+
+    .date-pill .dp-day {
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        opacity: 0.75;
+    }
+
+    .date-pill .dp-num {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .date-pill .dp-mon {
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        opacity: 0.8;
+    }
+
+    .date-pill .dp-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        margin-top: 3px;
+        background: var(--green);
+    }
+
+    .date-pill.has-booking .dp-dot {
+        background: var(--red);
+    }
+
+    .date-pill.active .dp-dot {
+        background: #ffffff;
+    }
+
+    /* Two-column Booking Workspace */
+    .booking-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .panel {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+    }
+
+    .panel-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 4px;
+    }
+
+    .panel-sub {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0 0 16px;
+    }
+
+    /* BookMyShow Slot Pills */
+    .slots-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .slot-card {
+        border: 1.5px solid #2e9e49;
+        background: rgba(46, 158, 73, 0.04);
+        border-radius: 12px;
+        padding: 14px;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-align: left;
+    }
+
+    .slot-card:hover {
+        background: rgba(46, 158, 73, 0.1);
+    }
+
+    .slot-card.selected {
+        box-shadow: 0 0 0 3px rgba(46, 158, 73, 0.22);
+        background: rgba(46, 158, 73, 0.12);
+    }
+
+    .slot-card.partial {
+        border-color: #ff9500;
+        background: rgba(255, 149, 0, 0.04);
+    }
+
+    .slot-card.booked {
+        border-color: rgba(255, 59, 48, 0.45);
+        background: rgba(255, 59, 48, 0.05);
+    }
+
+    .hall-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+    }
+
+    .hall-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .hall-chip.open-chip {
+        background: rgba(46, 158, 73, 0.14);
+        color: #1f7a34;
+    }
+
+    .hall-chip.booked-chip {
+        background: rgba(255, 59, 48, 0.14);
+        color: #c62828;
+    }
+
+    .slot-card.booked.selected {
+        box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.2);
+    }
+
+    .slot-name {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 3px;
+    }
+
+    .slot-time {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 8px;
+    }
+
+    .slot-badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(46, 158, 73, 0.14);
+        color: #1f7a34;
+    }
+
+    .slot-card.booked .slot-badge {
+        background: rgba(255, 59, 48, 0.14);
+        color: #c62828;
+    }
+
+    /* Day Bookings List */
+    .booked-item {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+
+    .booked-item:hover { background: #fafafa; }
+    .booked-item.active { border-color: var(--red); background: rgba(255, 59, 48, 0.03); }
+
+    /* Form */
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 12px;
+    }
+
+    .field label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    .field input, .field textarea {
+        font-family: inherit;
+        font-size: 14px;
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fafafa;
+        outline: none;
+    }
+
+    .field input:focus, .field textarea:focus {
+        border-color: var(--red);
+        background: #ffffff;
+    }
+
+    .row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .color-picker {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .color-swatch {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+    }
+
+    .color-swatch.selected {
+        box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--text);
+    }
+
+    .status-msg {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--green);
+        min-height: 18px;
+        margin-bottom: 10px;
+    }
+
+    .status-msg.error { color: var(--red); }
+
+    @media (max-width: 960px) {
+        .booking-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+        .slots-grid { gap: 8px; }
+        .slot-card { padding: 10px; }
+        .slot-name { font-size: 12.5px; }
+        .slot-time { font-size: 11px; }
+        .hall-chip {
+            font-size: 10.5px;
+            padding: 3px 7px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Book Event</h1>
+    <p>Pick a date and select an available hall slot, BookMyShow style.</p>
+</div>
+
+<div class="top-controls">
+    <div class="legend">
+        <span><span class="legend-dot" style="background:var(--green);"></span>Available</span>
+        <span><span class="legend-dot" style="background:var(--red);"></span>Booked</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+        <input type="date" id="jumpDateInput" style="font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;">
+        <button type="button" class="btn" id="todayJumpBtn">Today</button>
+    </div>
+</div>
+
+<div class="date-strip-wrap">
+    <button type="button" class="btn" id="shiftPrevBtn" style="padding:8px 12px;">&lsaquo;</button>
+    <div class="date-strip" id="dateStrip"></div>
+    <button type="button" class="btn" id="shiftNextBtn" style="padding:8px 12px;">&rsaquo;</button>
+</div>
+
+<div class="booking-grid">
+    <!-- Left: Slots & Bookings on Selected Date -->
+    <div class="panel">
+        <h2 class="panel-title" id="selectedDateHeading">Select a date</h2>
+        <p class="panel-sub">Click a session slot to book or edit.</p>
+
+        <div class="slots-grid" id="slotsGrid"></div>
+
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin:10px 0 10px;">
+            Bookings on this date
+        </h3>
+        <div id="dayBookingsList"></div>
+    </div>
+
+    <!-- Right: Booking Form -->
+    <div class="panel">
+        <h2 class="panel-title" id="formTitle">Confirm Booking</h2>
+        <p class="panel-sub">Enter event and client details.</p>
+
+        <form id="bookingForm">
+            <input type="hidden" id="eventIdInput">
+
+            <div class="field">
+                <label for="titleInput">Event Title / Client Name *</label>
+                <input type="text" id="titleInput" placeholder="e.g. Muhurtham — Karthik &amp; Priya" required>
+            </div>
+
+            <div class="row-2">
+                <div class="field">
+                    <label for="dateInput">Event Date *</label>
+                    <input type="date" id="dateInput" required>
+                </div>
+                <div class="field">
+                    <label for="hallInput">Hall *</label>
+                    <select id="hallInput" style="font-family:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:#fafafa;">
+                        <option value="hall1">Hall 1</option>
+                        <option value="hall2">Hall 2</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row-2">
+                <div class="field">
+                    <label for="startTimeInput">Start Time</label>
+                    <input type="time" id="startTimeInput">
+                </div>
+                <div class="field">
+                    <label for="endTimeInput">End Time</label>
+                    <input type="time" id="endTimeInput">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Tag Color</label>
+                <div class="color-picker" id="colorPicker">
+                    {% for hex, label in color_choices %}
+                    <button type="button" class="color-swatch" data-color="{{ hex }}" title="{{ label }}" style="background: {{ hex }};"></button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="notesInput">Notes / Phone / Hall Requirements</label>
+                <textarea id="notesInput" rows="3" placeholder="Client contact number, dining count, stage notes..."></textarea>
+            </div>
+
+            <div class="status-msg" id="statusMsg"></div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none;">Cancel Booking</button>
+                <div style="display:flex;gap:8px;margin-left:auto;">
+                    <a href="{% url 'admin_billing' %}" id="billLink" class="btn" style="display:none;">Generate Bill &rarr;</a>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">Confirm Booking</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const CSRF_TOKEN = "{{ csrf_token }}";
+    const API_BASE = "{% url 'admin_calendar_events' %}";
+    const BILLING_BASE = "{% url 'admin_billing' %}";
+
+    const SESSIONS = [
+        { key: "morning", name: "Morning / Muhurtham", start: "06:00", end: "14:00", label: "06:00 AM – 02:00 PM" },
+        { key: "evening", name: "Evening / Reception", start: "16:00", end: "23:00", label: "04:00 PM – 11:00 PM" },
+        { key: "fullday", name: "Full Day", start: "06:00", end: "23:00", label: "06:00 AM – 11:00 PM" },
+        { key: "custom", name: "Custom Slot", start: "", end: "", label: "Set custom timing" }
+    ];
+
+    const today = new Date();
+    let stripStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    let selectedDate = toISO(stripStart);
+    let selectedSlotKey = "morning";
+    let activeEventId = null;
+    let selectedColor = "#007AFF";
+    let eventsCache = {}; // key: "YYYY-MM" -> array of events
+
+    const dateStripEl = document.getElementById("dateStrip");
+    const jumpDateInput = document.getElementById("jumpDateInput");
+    const selectedDateHeading = document.getElementById("selectedDateHeading");
+    const slotsGridEl = document.getElementById("slotsGrid");
+    const dayBookingsListEl = document.getElementById("dayBookingsList");
+    const formTitleEl = document.getElementById("formTitle");
+    const bookingForm = document.getElementById("bookingForm");
+    const eventIdInput = document.getElementById("eventIdInput");
+    const titleInput = document.getElementById("titleInput");
+    const dateInput = document.getElementById("dateInput");
+    const hallInput = document.getElementById("hallInput");
+    const startTimeInput = document.getElementById("startTimeInput");
+    const endTimeInput = document.getElementById("endTimeInput");
+    const notesInput = document.getElementById("notesInput");
+    const colorPicker = document.getElementById("colorPicker");
+    const statusMsg = document.getElementById("statusMsg");
+    const deleteBtn = document.getElementById("deleteBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const billLink = document.getElementById("billLink");
+
+    function toISO(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function setStatus(msg, isError = false) {
+        statusMsg.textContent = msg || "";
+        statusMsg.classList.toggle("error", isError);
+    }
+
+    function setSelectedColor(hex) {
+        selectedColor = hex;
+        colorPicker.querySelectorAll(".color-swatch").forEach(btn => {
+            btn.classList.toggle("selected", btn.dataset.color === hex);
+        });
+    }
+
+    async function fetchMonth(year, month) {
+        const key = `${year}-${String(month).padStart(2, "0")}`;
+        const res = await fetch(`${API_BASE}?year=${year}&month=${month}`);
+        if (res.ok) {
+            const data = await res.json();
+            eventsCache[key] = data.events || [];
+        }
+    }
+
+    async function ensureStripMonths() {
+        const monthsNeeded = new Set();
+        for (let i = 0; i < 30; i++) {
+            const d = new Date(stripStart);
+            d.setDate(stripStart.getDate() + i);
+            monthsNeeded.add(`${d.getFullYear()}-${d.getMonth() + 1}`);
+        }
+        await Promise.all([...monthsNeeded].map(m => {
+            const [y, mo] = m.split("-").map(Number);
+            return fetchMonth(y, mo);
+        }));
+    }
+
+    function getEventsForDate(iso) {
+        const [y, m] = iso.split("-");
+        const list = eventsCache[`${y}-${m}`] || [];
+        return list.filter(ev => ev.date === iso);
+    }
+
+    function renderStrip() {
+        dateStripEl.innerHTML = "";
+        for (let i = 0; i < 30; i++) {
+            const d = new Date(stripStart);
+            d.setDate(stripStart.getDate() + i);
+            const iso = toISO(d);
+            const dayEvents = getEventsForDate(iso);
+
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "date-pill";
+            if (iso === selectedDate) pill.classList.add("active");
+            if (dayEvents.length) pill.classList.add("has-booking");
+
+            const dayName = d.toLocaleDateString("en-US", { weekday: "short" });
+            const monName = d.toLocaleDateString("en-US", { month: "short" });
+            pill.innerHTML = `
+                <span class="dp-day">${dayName}</span>
+                <span class="dp-num">${String(d.getDate()).padStart(2, "0")}</span>
+                <span class="dp-mon">${monName}</span>
+                <span class="dp-dot"></span>
+            `;
+            pill.addEventListener("click", () => selectDate(iso));
+            dateStripEl.appendChild(pill);
+        }
+    }
+
+    function selectDate(iso) {
+        selectedDate = iso;
+        jumpDateInput.value = iso;
+        activeEventId = null;
+        renderStrip();
+        renderDayPanel();
+        loadFormForNewSlot("morning");
+    }
+
+    function findSlotMatch(dayEvents, slot) {
+        if (slot.key === "custom") return null;
+        return dayEvents.find(ev => ev.start_time === slot.start && ev.end_time === slot.end) || null;
+    }
+
+    function renderDayPanel() {
+        const [y, m, d] = selectedDate.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        selectedDateHeading.textContent = dt.toLocaleDateString("en-US", {
+            weekday: "long", month: "long", day: "numeric", year: "numeric"
+        });
+
+        const dayEvents = getEventsForDate(selectedDate);
+        slotsGridEl.innerHTML = "";
+
+        const matchedIds = new Set();
+        SESSIONS.forEach(slot => {
+            let matches = [];
+            if (slot.key !== "custom") {
+                matches = dayEvents.filter(ev => ev.start_time === slot.start && ev.end_time === slot.end);
+                matches.forEach(m => matchedIds.add(m.id));
+            } else {
+                matches = dayEvents.filter(ev => !matchedIds.has(ev.id));
+            }
+
+            const hall1Ev = matches.find(ev => ev.hall === "hall1");
+            const hall2Ev = matches.find(ev => ev.hall === "hall2");
+
+            const card = document.createElement("div");
+            card.className = "slot-card";
+            if (matches.length >= 2) card.classList.add("booked");
+            else if (matches.length === 1) card.classList.add("partial");
+            if (selectedSlotKey === slot.key && !activeEventId) card.classList.add("selected");
+
+            card.innerHTML = `
+                <div class="slot-name">${slot.name}</div>
+                <div class="slot-time">${slot.label}</div>
+                <div class="hall-chips"></div>
+            `;
+
+            const chipsWrap = card.querySelector(".hall-chips");
+            if (slot.key !== "custom") {
+                [
+                    { key: "hall1", label: "Hall 1", ev: hall1Ev },
+                    { key: "hall2", label: "Hall 2", ev: hall2Ev }
+                ].forEach(h => {
+                    const chip = document.createElement("button");
+                    chip.type = "button";
+                    chip.className = "hall-chip " + (h.ev ? "booked-chip" : "open-chip");
+                    chip.textContent = h.ev ? `${h.label}: ${h.ev.title}` : `+ ${h.label} Available`;
+                    chip.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        selectedSlotKey = slot.key;
+                        if (h.ev) {
+                            loadFormForEvent(h.ev);
+                        } else {
+                            loadFormForNewSlot(slot.key, h.key);
+                        }
+                        renderDayPanel();
+                    });
+                    chipsWrap.appendChild(chip);
+                });
+            } else {
+                matches.forEach(ev => {
+                    const chip = document.createElement("button");
+                    chip.type = "button";
+                    chip.className = "hall-chip booked-chip";
+                    chip.textContent = `${ev.hall_label}: ${ev.title}`;
+                    chip.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        selectedSlotKey = slot.key;
+                        loadFormForEvent(ev);
+                        renderDayPanel();
+                    });
+                    chipsWrap.appendChild(chip);
+                });
+                const addBtn = document.createElement("button");
+                addBtn.type = "button";
+                addBtn.className = "hall-chip open-chip";
+                addBtn.textContent = "+ Book Custom";
+                addBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    selectedSlotKey = slot.key;
+                    loadFormForNewSlot(slot.key, "hall1");
+                    renderDayPanel();
+                });
+                chipsWrap.appendChild(addBtn);
+            }
+
+            card.addEventListener("click", () => {
+                selectedSlotKey = slot.key;
+                const openHall = !hall1Ev ? "hall1" : (!hall2Ev ? "hall2" : "hall1");
+                loadFormForNewSlot(slot.key, openHall);
+                renderDayPanel();
+            });
+            slotsGridEl.appendChild(card);
+        });
+
+        dayBookingsListEl.innerHTML = "";
+        if (!dayEvents.length) {
+            dayBookingsListEl.innerHTML = `<div style="font-size:13px;color:var(--muted);">No bookings on this date yet.</div>`;
+        } else {
+            dayEvents.forEach(ev => {
+                const item = document.createElement("div");
+                item.className = "booked-item" + (ev.id === activeEventId ? " active" : "");
+                const timeStr = ev.start_time ? (ev.end_time ? `${ev.start_time} – ${ev.end_time}` : ev.start_time) : "All day";
+                item.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                        <span style="width:9px;height:9px;border-radius:50%;background:${ev.color};flex-shrink:0;"></span>
+                        <div style="min-width:0;">
+                            <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ev.title)} <span style="font-size:11.5px;color:var(--muted);font-weight:500;">(${ev.hall_label})</span></div>
+                            <div style="font-size:12px;color:var(--muted);">${timeStr}</div>
+                        </div>
+                    </div>
+                    <span style="font-size:12px;color:var(--red);font-weight:600;">Edit</span>
+                `;
+                item.addEventListener("click", () => {
+                    loadFormForEvent(ev);
+                    renderDayPanel();
+                });
+                dayBookingsListEl.appendChild(item);
+            });
+        }
+    }
+
+    function loadFormForNewSlot(slotKey, hallKey = "hall1") {
+        const slot = SESSIONS.find(s => s.key === slotKey) || SESSIONS[0];
+        activeEventId = null;
+        formTitleEl.textContent = `New Booking (${slot.name})`;
+        eventIdInput.value = "";
+        titleInput.value = "";
+        dateInput.value = selectedDate;
+        hallInput.value = hallKey;
+        startTimeInput.value = slot.start;
+        endTimeInput.value = slot.end;
+        notesInput.value = "";
+        setSelectedColor("#007AFF");
+        deleteBtn.style.display = "none";
+        billLink.style.display = "none";
+        saveBtn.textContent = "Confirm Booking";
+        setStatus("");
+    }
+
+    function loadFormForEvent(ev) {
+        activeEventId = ev.id;
+        formTitleEl.textContent = "Edit Booking";
+        eventIdInput.value = ev.id;
+        titleInput.value = ev.title;
+        dateInput.value = ev.date;
+        hallInput.value = ev.hall || "hall1";
+        startTimeInput.value = ev.start_time;
+        endTimeInput.value = ev.end_time;
+        notesInput.value = ev.notes;
+        setSelectedColor(ev.color);
+        deleteBtn.style.display = "inline-flex";
+        billLink.href = `${BILLING_BASE}?event_id=${ev.id}`;
+        billLink.style.display = "inline-flex";
+        saveBtn.textContent = "Update Booking";
+        setStatus("");
+    }
+
+    bookingForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        setStatus("Saving...");
+
+        const fd = new FormData();
+        fd.append("title", titleInput.value.trim());
+        fd.append("date", dateInput.value);
+        fd.append("hall", hallInput.value);
+        fd.append("start_time", startTimeInput.value);
+        fd.append("end_time", endTimeInput.value);
+        fd.append("color", selectedColor);
+        fd.append("notes", notesInput.value);
+
+        const id = eventIdInput.value;
+        const url = id ? `${API_BASE}${id}/` : API_BASE;
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "X-CSRFToken": CSRF_TOKEN },
+            body: fd
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+            setStatus(data.error || "Could not save booking.", true);
+            return;
+        }
+
+        await ensureStripMonths();
+        selectedDate = data.event.date;
+        renderStrip();
+        loadFormForEvent(data.event);
+        renderDayPanel();
+        setStatus("Booking confirmed!");
+    });
+
+    deleteBtn.addEventListener("click", async () => {
+        const id = eventIdInput.value;
+        if (!id || !confirm("Cancel this booking?")) return;
+        const res = await fetch(`${API_BASE}${id}/`, {
+            method: "DELETE",
+            headers: { "X-CSRFToken": CSRF_TOKEN }
+        });
+        if (res.ok) {
+            await ensureStripMonths();
+            renderStrip();
+            loadFormForNewSlot("morning");
+            renderDayPanel();
+            setStatus("Booking cancelled.");
+        }
+    });
+
+    document.getElementById("shiftPrevBtn").addEventListener("click", async () => {
+        stripStart.setDate(stripStart.getDate() - 14);
+        await ensureStripMonths();
+        renderStrip();
+    });
+
+    document.getElementById("shiftNextBtn").addEventListener("click", async () => {
+        stripStart.setDate(stripStart.getDate() + 14);
+        await ensureStripMonths();
+        renderStrip();
+    });
+
+    document.getElementById("todayJumpBtn").addEventListener("click", async () => {
+        stripStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        selectedDate = toISO(stripStart);
+        await ensureStripMonths();
+        selectDate(selectedDate);
+    });
+
+    jumpDateInput.addEventListener("change", async () => {
+        if (!jumpDateInput.value) return;
+        const [y, m, d] = jumpDateInput.value.split("-").map(Number);
+        stripStart = new Date(y, m - 1, d);
+        selectedDate = jumpDateInput.value;
+        await ensureStripMonths();
+        selectDate(selectedDate);
+    });
+
+    colorPicker.addEventListener("click", (e) => {
+        const btn = e.target.closest(".color-swatch");
+        if (btn) setSelectedColor(btn.dataset.color);
+    });
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        }[c]));
+    }
+
+    (async () => {
+        jumpDateInput.value = selectedDate;
+        setSelectedColor("#007AFF");
+        await ensureStripMonths();
+        renderStrip();
+        renderDayPanel();
+        loadFormForNewSlot("morning");
+    })();
+})();
+</script>
+{% endblock %}

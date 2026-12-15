@@ -1,0 +1,199 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Maligai Admin{% endblock %}
+
+{% block branding %}
+<div id="site-name" style="display:flex;align-items:center;gap:12px;">
+    <a href="{% url 'admin:index' %}" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#1d1d1f;font-weight:700;font-size:16px;letter-spacing:-0.01em;">
+        <img src="{% static 'events/images/logo.png' %}" alt="Logo" style="height:30px;width:auto;display:block;">
+        <span>Maligai Admin</span>
+    </a>
+    <a href="{% url 'admin_calendar' %}" style="font-size:12.5px;font-weight:600;color:#ff3b30;background:rgba(255,59,48,0.08);padding:5px 12px;border-radius:999px;text-decoration:none;">
+        Calendar
+    </a>
+    <a href="{% url 'home' %}" style="font-size:12.5px;font-weight:500;color:#6e6e73;padding:5px 10px;border-radius:999px;text-decoration:none;">
+        View Site &nearr;
+    </a>
+</div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    :root,
+    html[data-theme="dark"],
+    html[data-theme="light"] {
+        --primary: #ffffff;
+        --secondary: #f5f5f7;
+        --accent: #ff3b30;
+        --primary-fg: #1d1d1f;
+        --body-fg: #1d1d1f;
+        --body-bg: #f5f5f7;
+        --body-quiet-color: #6e6e73;
+        --body-loud-color: #1d1d1f;
+        --header-color: #1d1d1f;
+        --header-bg: rgba(255, 255, 255, 0.92);
+        --header-link-color: #1d1d1f;
+        --breadcrumbs-fg: #6e6e73;
+        --breadcrumbs-link-fg: #1d1d1f;
+        --breadcrumbs-bg: #ffffff;
+        --link-fg: #007aff;
+        --link-hover-color: #0051b3;
+        --link-selected-fg: #ff3b30;
+        --hairline-color: rgba(0, 0, 0, 0.08);
+        --border-color: rgba(0, 0, 0, 0.1);
+        --darkened-bg: #f5f5f7;
+        --selected-bg: rgba(0, 122, 255, 0.08);
+        --selected-row: rgba(0, 122, 255, 0.06);
+        --button-fg: #ffffff;
+        --button-bg: #ff3b30;
+        --button-hover-bg: #e0352b;
+        --default-button-bg: #1d1d1f;
+        --default-button-hover-bg: #000000;
+        --delete-button-bg: #ff3b30;
+        --delete-button-hover-bg: #d92b21;
+        --object-tools-fg: #1d1d1f;
+        --object-tools-bg: #ffffff;
+        --object-tools-hover-bg: #f5f5f7;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif !important;
+        background: #f5f5f7 !important;
+        color: #1d1d1f !important;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    #header {
+        background: rgba(255, 255, 255, 0.92) !important;
+        backdrop-filter: blur(14px);
+        color: #1d1d1f !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        padding: 12px 28px !important;
+    }
+
+    #user-tools,
+    #user-tools a {
+        color: #6e6e73 !important;
+        font-size: 13px !important;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+    }
+
+    #user-tools a:hover {
+        color: #1d1d1f !important;
+    }
+
+    .theme-toggle {
+        display: none !important;
+    }
+
+    div.breadcrumbs {
+        background: #ffffff !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        padding: 10px 28px !important;
+        font-size: 13px !important;
+    }
+
+    #content {
+        padding: 28px !important;
+        max-width: 1040px;
+        margin: 0 auto !important;
+    }
+
+    #content h1 {
+        font-size: 24px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.02em;
+        color: #1d1d1f !important;
+        margin-bottom: 20px !important;
+    }
+
+    .module,
+    #changelist,
+    form .aligned,
+    .inline-group {
+        background: #ffffff !important;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        border-radius: 14px !important;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .module h2,
+    .module caption,
+    .inline-group h2 {
+        background: #fbfbfd !important;
+        color: #6e6e73 !important;
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+        padding: 12px 16px !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+    }
+
+    .module caption a.section {
+        color: #6e6e73 !important;
+    }
+
+    .dashboard .module table th,
+    .dashboard .module table td {
+        padding: 12px 16px !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+        font-size: 14px !important;
+    }
+
+    .dashboard .module table tr:last-child th,
+    .dashboard .module table tr:last-child td {
+        border-bottom: none !important;
+    }
+
+    .submit-row {
+        background: #ffffff !important;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        border-radius: 14px !important;
+        padding: 14px 18px !important;
+    }
+
+    .button,
+    input[type="submit"],
+    input[type="button"],
+    .submit-row input {
+        border-radius: 999px !important;
+        padding: 8px 18px !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        border: none !important;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="date"],
+    input[type="time"],
+    textarea,
+    select {
+        border-radius: 8px !important;
+        border: 1px solid rgba(0, 0, 0, 0.14) !important;
+        background: #fafafa !important;
+        color: #1d1d1f !important;
+        padding: 7px 10px !important;
+    }
+
+    /* Minimal Login Card */
+    .login #container {
+        background: #ffffff !important;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.06) !important;
+        overflow: hidden;
+        margin-top: 80px !important;
+    }
+
+    .login #header {
+        justify-content: center;
+    }
+</style>
+{% endblock %}

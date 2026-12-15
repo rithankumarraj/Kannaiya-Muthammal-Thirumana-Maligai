@@ -1,0 +1,529 @@
+{% extends "events/admin_base.html" %}
+{% load static %}
+
+{% block title %}Generate Bill — Maligai Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bill-controls {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .bill-controls select {
+        font-family: inherit;
+        font-size: 14px;
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fafafa;
+        min-width: 280px;
+    }
+
+    .invoice-sheet {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 36px;
+        box-shadow: 0 6px 28px rgba(0, 0, 0, 0.04);
+        margin-bottom: 28px;
+    }
+
+    .inv-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        padding-bottom: 22px;
+        border-bottom: 2px solid #f0f0f3;
+        margin-bottom: 24px;
+    }
+
+    .inv-brand img {
+        height: 76px;
+        width: auto;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .inv-meta {
+        text-align: right;
+    }
+
+    .inv-meta h2 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        color: var(--maroon);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .inv-client-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .field label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+    }
+
+    .field input, .field textarea {
+        font-family: inherit;
+        font-size: 14px;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fafafa;
+        outline: none;
+    }
+
+    .field input:focus, .field textarea:focus {
+        border-color: var(--red);
+        background: #ffffff;
+    }
+
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 14px;
+    }
+
+    .items-table th {
+        text-align: left;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        padding: 10px 8px;
+        border-bottom: 1.5px solid var(--border);
+    }
+
+    .items-table td {
+        padding: 8px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .items-table input {
+        width: 100%;
+        font-family: inherit;
+        font-size: 14px;
+        padding: 7px 9px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fafafa;
+    }
+
+    .totals-wrap {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 18px;
+    }
+
+    .totals-box {
+        width: 320px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+    }
+
+    .total-row input {
+        width: 120px;
+        text-align: right;
+        font-family: inherit;
+        font-size: 14px;
+        padding: 6px 8px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fafafa;
+    }
+
+    .total-row.grand {
+        font-size: 17px;
+        font-weight: 700;
+        padding-top: 8px;
+        border-top: 1.5px solid var(--border);
+    }
+
+    .total-row.balance {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--maroon);
+    }
+
+    .saved-bills-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+    }
+
+    .bill-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .bill-row:last-child { border-bottom: none; }
+
+    .status-msg {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--green);
+    }
+
+    @media (max-width: 760px) {
+        .inv-header, .inv-client-grid { grid-template-columns: 1fr; flex-direction: column; }
+        .inv-meta { text-align: left; }
+        .invoice-sheet { padding: 20px; }
+    }
+
+    @media print {
+        .invoice-sheet {
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+        .field input, .field textarea, .items-table input, .total-row input {
+            border: none !important;
+            background: transparent !important;
+            padding: 2px 0 !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header no-print">
+    <h1>Generate Bill</h1>
+    <p>Create, save, and print itemized booking bills for events.</p>
+</div>
+
+<div class="bill-controls no-print">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <label for="eventSelect" style="font-size:13px;font-weight:600;color:var(--muted);">Auto-fill from Booking:</label>
+        <select id="eventSelect">
+            <option value="">-- Select a Booked Event --</option>
+            {% for ev in events %}
+            <option value="{{ ev.id }}"
+                    data-title="{{ ev.title }}"
+                    data-date="{{ ev.date|date:'Y-m-d' }}"
+                    data-notes="{{ ev.notes }}"
+                    {% if selected_event_id == ev.id %}selected{% endif %}>
+                {{ ev.date|date:"M j, Y" }} — {{ ev.title }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+        <span class="status-msg" id="billStatus"></span>
+        <button type="button" class="btn" id="newBillBtn">New Bill</button>
+        <button type="button" class="btn btn-primary" id="saveBillBtn">Save Bill</button>
+        <button type="button" class="btn" onclick="window.print()">&#128424; Print / PDF</button>
+    </div>
+</div>
+
+<div class="invoice-sheet" id="invoiceSheet">
+    <div class="inv-header">
+        <div class="inv-brand">
+            <img src="{% static 'events/images/logo.png' %}" alt="Logo">
+            <div style="font-size:15px;font-weight:700;">Kannaiya Muthammal Thirumana Maligai</div>
+            <div style="font-size:12.5px;color:var(--muted);">Wedding &amp; Event Hall Booking Receipt</div>
+        </div>
+        <div class="inv-meta">
+            <h2>Invoice</h2>
+            <div style="font-size:13px;color:var(--muted);">
+                Bill #: <input type="text" id="billNumberInput" value="{{ next_bill_number }}" style="width:130px;font-weight:700;border:1px solid var(--border);border-radius:6px;padding:4px 8px;text-align:right;">
+            </div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">
+                Issued: {% now "F j, Y" %}
+            </div>
+        </div>
+    </div>
+
+    <div class="inv-client-grid">
+        <div class="field">
+            <label for="clientNameInput">Client / Event Name *</label>
+            <input type="text" id="clientNameInput" placeholder="e.g. Karthik &amp; Priya Wedding">
+        </div>
+        <div class="field">
+            <label for="clientPhoneInput">Phone Number</label>
+            <input type="text" id="clientPhoneInput" placeholder="e.g. +91 98765 43210">
+        </div>
+        <div class="field">
+            <label for="eventDateInput">Event Date</label>
+            <input type="date" id="eventDateInput">
+        </div>
+        <div class="field">
+            <label for="clientAddressInput">Address / Notes</label>
+            <input type="text" id="clientAddressInput" placeholder="Client address or hall session details">
+        </div>
+    </div>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th style="width:48%;">Description</th>
+                <th style="width:12%;">Qty</th>
+                <th style="width:18%;">Rate (&#8377;)</th>
+                <th style="width:18%;">Amount (&#8377;)</th>
+                <th class="no-print" style="width:4%;"></th>
+            </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+    </table>
+
+    <button type="button" class="btn no-print" id="addItemBtn" style="font-size:12.5px;padding:6px 12px;">+ Add Line Item</button>
+
+    <div class="totals-wrap">
+        <div class="totals-box">
+            <div class="total-row">
+                <span style="color:var(--muted);">Subtotal</span>
+                <strong id="subtotalDisplay">&#8377;0.00</strong>
+            </div>
+            <div class="total-row">
+                <span style="color:var(--muted);">Discount (&#8377;)</span>
+                <input type="number" id="discountInput" value="0" min="0" step="0.01">
+            </div>
+            <div class="total-row grand">
+                <span>Total Amount</span>
+                <span id="totalDisplay">&#8377;0.00</span>
+            </div>
+            <div class="total-row">
+                <span style="color:var(--muted);">Advance Paid (&#8377;)</span>
+                <input type="number" id="advanceInput" value="0" min="0" step="0.01">
+            </div>
+            <div class="total-row balance">
+                <span>Balance Due</span>
+                <span id="balanceDisplay">&#8377;0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="field" style="margin-top:22px;">
+        <label for="billNotesInput">Remarks / Payment Terms</label>
+        <textarea id="billNotesInput" rows="2" placeholder="Thank you for choosing Kannaiya Muthammal Thirumana Maligai."></textarea>
+    </div>
+</div>
+
+<div class="saved-bills-card no-print">
+    <h3 style="margin:0 0 12px;font-size:16px;">Saved Bills</h3>
+    <div id="savedBillsList">
+        {% for b in bills %}
+        <div class="bill-row" data-bill-id="{{ b.id }}">
+            <div>
+                <div style="font-weight:700;font-size:14px;">{{ b.bill_number }} &mdash; {{ b.client_name }}</div>
+                <div style="font-size:12.5px;color:var(--muted);">
+                    {% if b.event_date %}Event: {{ b.event_date|date:"M j, Y" }} &middot; {% endif %}
+                    Total: &#8377;{{ b.total_amount }} &middot; Balance: &#8377;{{ b.balance_due }}
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button type="button" class="btn load-bill-btn"
+                        data-bill='{"id":{{ b.id }},"bill_number":"{{ b.bill_number|escapejs }}","client_name":"{{ b.client_name|escapejs }}","client_phone":"{{ b.client_phone|escapejs }}","client_address":"{{ b.client_address|escapejs }}","event_date":"{{ b.event_date|date:'Y-m-d' }}","discount":"{{ b.discount }}","advance_paid":"{{ b.advance_paid }}","notes":"{{ b.notes|escapejs }}","items":{{ b.items_json|safe }}}'>
+                    Open / Print
+                </button>
+                <button type="button" class="btn btn-danger delete-bill-btn" data-id="{{ b.id }}">Delete</button>
+            </div>
+        </div>
+        {% empty %}
+        <div style="font-size:13.5px;color:var(--muted);">No saved bills yet.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const CSRF_TOKEN = "{{ csrf_token }}";
+    const eventSelect = document.getElementById("eventSelect");
+    const billNumberInput = document.getElementById("billNumberInput");
+    const clientNameInput = document.getElementById("clientNameInput");
+    const clientPhoneInput = document.getElementById("clientPhoneInput");
+    const eventDateInput = document.getElementById("eventDateInput");
+    const clientAddressInput = document.getElementById("clientAddressInput");
+    const itemsBody = document.getElementById("itemsBody");
+    const discountInput = document.getElementById("discountInput");
+    const advanceInput = document.getElementById("advanceInput");
+    const billNotesInput = document.getElementById("billNotesInput");
+    const subtotalDisplay = document.getElementById("subtotalDisplay");
+    const totalDisplay = document.getElementById("totalDisplay");
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const billStatus = document.getElementById("billStatus");
+
+    function addItemRow(desc = "", qty = 1, rate = 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><input type="text" class="item-desc" value="${escapeAttr(desc)}" placeholder="e.g. Main Hall Rent"></td>
+            <td><input type="number" class="item-qty" value="${qty}" min="1" step="1"></td>
+            <td><input type="number" class="item-rate" value="${rate}" min="0" step="0.01"></td>
+            <td><strong class="item-amount">&#8377;0.00</strong></td>
+            <td class="no-print"><button type="button" class="btn btn-danger remove-row" style="padding:4px 9px;">&times;</button></td>
+        `;
+        tr.querySelector(".item-qty").addEventListener("input", recalc);
+        tr.querySelector(".item-rate").addEventListener("input", recalc);
+        tr.querySelector(".remove-row").addEventListener("click", () => {
+            tr.remove();
+            recalc();
+        });
+        itemsBody.appendChild(tr);
+        recalc();
+    }
+
+    function recalc() {
+        let subtotal = 0;
+        itemsBody.querySelectorAll("tr").forEach(tr => {
+            const q = parseFloat(tr.querySelector(".item-qty").value) || 0;
+            const r = parseFloat(tr.querySelector(".item-rate").value) || 0;
+            const amt = q * r;
+            subtotal += amt;
+            tr.querySelector(".item-amount").textContent = `₹${amt.toFixed(2)}`;
+        });
+        const discount = parseFloat(discountInput.value) || 0;
+        const advance = parseFloat(advanceInput.value) || 0;
+        const total = Math.max(0, subtotal - discount);
+        const balance = Math.max(0, total - advance);
+
+        subtotalDisplay.textContent = `₹${subtotal.toFixed(2)}`;
+        totalDisplay.textContent = `₹${total.toFixed(2)}`;
+        balanceDisplay.textContent = `₹${balance.toFixed(2)}`;
+    }
+
+    function applySelectedEvent() {
+        const opt = eventSelect.options[eventSelect.selectedIndex];
+        if (!opt || !opt.value) return;
+        clientNameInput.value = opt.dataset.title || "";
+        eventDateInput.value = opt.dataset.date || "";
+        if (opt.dataset.notes) clientAddressInput.value = opt.dataset.notes;
+    }
+
+    eventSelect.addEventListener("change", applySelectedEvent);
+    discountInput.addEventListener("input", recalc);
+    advanceInput.addEventListener("input", recalc);
+    document.getElementById("addItemBtn").addEventListener("click", () => addItemRow("", 1, 0));
+
+    document.getElementById("newBillBtn").addEventListener("click", () => {
+        window.location.href = "{% url 'admin_billing' %}";
+    });
+
+    document.getElementById("saveBillBtn").addEventListener("click", async () => {
+        if (!clientNameInput.value.trim()) {
+            alert("Please enter the Client / Event Name.");
+            return;
+        }
+
+        const items = [];
+        itemsBody.querySelectorAll("tr").forEach(tr => {
+            const description = tr.querySelector(".item-desc").value.trim();
+            const qty = parseFloat(tr.querySelector(".item-qty").value) || 0;
+            const rate = parseFloat(tr.querySelector(".item-rate").value) || 0;
+            if (description) {
+                items.push({ description, qty, rate, amount: qty * rate });
+            }
+        });
+
+        billStatus.textContent = "Saving...";
+        const res = await fetch("{% url 'admin_billing_save' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": CSRF_TOKEN
+            },
+            body: JSON.stringify({
+                bill_number: billNumberInput.value.trim(),
+                event_id: eventSelect.value || null,
+                client_name: clientNameInput.value.trim(),
+                client_phone: clientPhoneInput.value.trim(),
+                client_address: clientAddressInput.value.trim(),
+                event_date: eventDateInput.value || null,
+                items,
+                discount: parseFloat(discountInput.value) || 0,
+                advance_paid: parseFloat(advanceInput.value) || 0,
+                notes: billNotesInput.value.trim()
+            })
+        });
+
+        if (res.ok) {
+            billStatus.textContent = "Bill saved!";
+            setTimeout(() => window.location.reload(), 600);
+        } else {
+            billStatus.textContent = "Error saving bill.";
+        }
+    });
+
+    document.querySelectorAll(".load-bill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const b = JSON.parse(btn.dataset.bill);
+            billNumberInput.value = b.bill_number;
+            clientNameInput.value = b.client_name;
+            clientPhoneInput.value = b.client_phone;
+            clientAddressInput.value = b.client_address;
+            eventDateInput.value = b.event_date;
+            discountInput.value = b.discount;
+            advanceInput.value = b.advance_paid;
+            billNotesInput.value = b.notes;
+            itemsBody.innerHTML = "";
+            (b.items || []).forEach(it => addItemRow(it.description, it.qty, it.rate));
+            recalc();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    });
+
+    document.querySelectorAll(".delete-bill-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            if (!confirm("Delete this saved bill?")) return;
+            const id = btn.dataset.id;
+            const res = await fetch(`/admin/billing/api/${id}/`, {
+                method: "DELETE",
+                headers: { "X-CSRFToken": CSRF_TOKEN }
+            });
+            if (res.ok) {
+                const row = document.querySelector(`[data-bill-id="${id}"]`);
+                if (row) row.remove();
+            }
+        });
+    });
+
+    function escapeAttr(str) {
+        return String(str).replace(/"/g, "&quot;");
+    }
+
+    // Initial default rows
+    addItemRow("Main Marriage Hall Rent", 1, 25000);
+    addItemRow("Dining Hall & Kitchen", 1, 5000);
+    if (eventSelect.value) applySelectedEvent();
+})();
+</script>
+{% endblock %}

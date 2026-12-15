@@ -1,0 +1,228 @@
+{% extends "events/admin_base.html" %}
+
+{% block title %}Gallery Photos — Maligai Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+        margin-bottom: 24px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .field label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    .field select, .field input[type="text"] {
+        font-family: inherit;
+        font-size: 14px;
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fafafa;
+        outline: none;
+    }
+
+    .dropzone {
+        border: 2px dashed rgba(0, 0, 0, 0.14);
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        cursor: pointer;
+        background: #fafafa;
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 14px;
+        transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone:hover {
+        border-color: var(--red);
+        background: rgba(255, 59, 48, 0.03);
+        color: var(--text);
+    }
+
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+    }
+
+    .photo-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+
+    .photo-card img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        display: block;
+        cursor: zoom-in;
+    }
+
+    .photo-meta {
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .lightbox {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 24px;
+    }
+
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 12px; }
+
+    @media (max-width: 720px) {
+        .form-row { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Gallery Photos</h1>
+    <p>Upload and manage photos shown on the public Gallery page.</p>
+</div>
+
+<div class="upload-card">
+    <form method="post" enctype="multipart/form-data" id="galleryUploadForm">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="field">
+                <label for="eventSelect">Link to Booked Event (Optional)</label>
+                <select name="event_id" id="eventSelect">
+                    <option value="">General Gallery (No specific event)</option>
+                    {% for ev in events %}
+                    <option value="{{ ev.id }}">{{ ev.date|date:"M j, Y" }} — {{ ev.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="captionInput">Photo Caption (Optional)</label>
+                <input type="text" name="caption" id="captionInput" placeholder="e.g. Stage Decoration, Dining Setup">
+            </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+            <div id="dropLabel">Click or drag &amp; drop photos here (supports multiple images)</div>
+            <input type="file" name="photos" id="photosInput" accept="image/*" multiple required hidden>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">Upload to Gallery</button>
+        </div>
+    </form>
+</div>
+
+<div class="gallery-grid">
+    {% for photo in photos %}
+    <div class="photo-card" data-photo-id="{{ photo.id }}">
+        <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Gallery Photo' }}" class="zoomable">
+        <div class="photo-meta">
+            <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    {{ photo.caption|default:photo.event.title|default:"Gallery Photo" }}
+                </div>
+                <div style="font-size:11.5px;color:var(--muted);">
+                    {% if photo.event %}{{ photo.event.date|date:"M j, Y" }}{% else %}{{ photo.uploaded_at|date:"M j, Y" }}{% endif %}
+                </div>
+            </div>
+            <button type="button" class="btn btn-danger delete-photo-btn" data-id="{{ photo.id }}" style="padding:5px 10px;font-size:12px;">Delete</button>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:28px;text-align:center;color:var(--muted);">
+        No gallery photos uploaded yet. Use the form above to add photos!
+    </div>
+    {% endfor %}
+</div>
+
+<div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="Preview">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const CSRF_TOKEN = "{{ csrf_token }}";
+    const dropzone = document.getElementById("dropzone");
+    const photosInput = document.getElementById("photosInput");
+    const dropLabel = document.getElementById("dropLabel");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+
+    dropzone.addEventListener("click", () => photosInput.click());
+    dropzone.addEventListener("dragover", e => e.preventDefault());
+    dropzone.addEventListener("drop", e => {
+        e.preventDefault();
+        if (e.dataTransfer.files.length) {
+            photosInput.files = e.dataTransfer.files;
+            dropLabel.textContent = `${e.dataTransfer.files.length} photo(s) selected`;
+        }
+    });
+    photosInput.addEventListener("change", () => {
+        if (photosInput.files.length) {
+            dropLabel.textContent = `${photosInput.files.length} photo(s) selected`;
+        }
+    });
+
+    document.querySelectorAll(".delete-photo-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            if (!confirm("Delete this photo from the gallery?")) return;
+            const id = btn.dataset.id;
+            const res = await fetch(`/admin/calendar/api/photos/${id}/`, {
+                method: "DELETE",
+                headers: { "X-CSRFToken": CSRF_TOKEN }
+            });
+            if (res.ok) {
+                const card = document.querySelector(`[data-photo-id="${id}"]`);
+                if (card) card.remove();
+            }
+        });
+    });
+
+    document.querySelectorAll(".zoomable").forEach(img => {
+        img.addEventListener("click", () => {
+            lightboxImg.src = img.src;
+            lightbox.classList.add("open");
+        });
+    });
+    lightbox.addEventListener("click", () => {
+        lightbox.classList.remove("open");
+        lightboxImg.src = "";
+    });
+})();
+</script>
+{% endblock %}

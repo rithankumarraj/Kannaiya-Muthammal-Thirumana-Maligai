@@ -1,0 +1,67 @@
+{% extends "admin/index.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    /* Minimal single-column dashboard without Recent Actions clutter */
+    .dashboard #content {
+        width: 100% !important;
+        max-width: 820px !important;
+    }
+    #content-main {
+        float: none !important;
+        width: 100% !important;
+    }
+    #content-related {
+        display: none !important;
+    }
+    .calendar-hero-card {
+        margin-bottom: 24px;
+        padding: 22px 24px;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+    .calendar-hero-card h2 {
+        margin: 0 0 4px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #1d1d1f;
+    }
+    .calendar-hero-card p {
+        margin: 0;
+        font-size: 13.5px;
+        color: #6e6e73;
+    }
+    .calendar-open-btn {
+        background: #ff3b30;
+        color: #ffffff !important;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background 0.15s;
+    }
+    .calendar-open-btn:hover {
+        background: #e0352b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="calendar-hero-card">
+    <div>
+        <h2>Event Calendar</h2>
+        <p>Mark bookings, edit event details, and upload event photos in the Apple-style calendar.</p>
+    </div>
+    <a href="{% url 'admin_calendar' %}" class="calendar-open-btn">Open Calendar &rarr;</a>
+</div>
+{{ block.super }}
+{% endblock %}

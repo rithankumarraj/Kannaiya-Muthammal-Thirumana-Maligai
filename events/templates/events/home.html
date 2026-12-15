@@ -1,0 +1,244 @@
+{% extends "events/base.html" %}
+{% load static %}
+
+{% block title %}Kannaiya Muthammal Thirumana Maligai — Wedding &amp; Event Hall{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Parallax Hero starting from very top */
+    .hero {
+        position: relative;
+        height: 100vh;
+        min-height: 560px;
+        max-height: 860px;
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        text-align: center;
+        color: #ffffff;
+        padding-bottom: 52px;
+    }
+
+    .hero-bg {
+        position: absolute;
+        inset: -8% 0;
+        background-image: url("{% static 'events/images/hero-hall.jpg' %}");
+        background-size: cover;
+        background-position: center top;
+        will-change: transform;
+        transform: translate3d(0, 0, 0) scale(1.04);
+    }
+
+    .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.14) 0%,
+            rgba(0, 0, 0, 0) 28%,
+            rgba(0, 0, 0, 0) 68%,
+            rgba(0, 0, 0, 0.34) 100%
+        );
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 780px;
+        padding: 0 24px;
+    }
+
+    .hero h1 {
+        font-size: clamp(28px, 4.2vw, 46px);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        margin: 0 0 18px;
+        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-actions {
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Feature Cards */
+    .cards-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+    }
+
+    .feature-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.03);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    .feature-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(122, 12, 12, 0.08);
+        color: var(--maroon);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .feature-card p {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--muted);
+    }
+
+    /* Recent Gallery Strip */
+    .gallery-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+
+    .gallery-strip-item {
+        aspect-ratio: 4 / 3;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: var(--surface);
+    }
+
+    .gallery-strip-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.35s ease;
+    }
+
+    .gallery-strip-item:hover img { transform: scale(1.04); }
+
+    @media (max-width: 900px) {
+        .cards-3, .gallery-strip { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero" id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1>Kannaiya Muthammal Thirumana Maligai</h1>
+        <div class="hero-actions">
+            <a href="{% url 'availability' %}" class="btn btn-maroon">Check Availability</a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div class="eyebrow">Why Choose Us</div>
+            <h2 class="section-title">Thoughtfully Built for Every Celebration</h2>
+            <p class="section-sub">From spacious seating and traditional dining to effortless date checking and dedicated hospitality.</p>
+        </div>
+
+        <div class="cards-3">
+            <div class="feature-card">
+                <div class="feature-icon">&#127963;</div>
+                <h3>Spacious Marriage Hall</h3>
+                <p>Well-ventilated main mandapam with generous stage visibility and comfortable seating for all your guests.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#127869;</div>
+                <h3>Traditional Dining Hall</h3>
+                <p>Clean, dedicated dining and kitchen facilities arranged for seamless banana-leaf feasts and buffet service.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128197;</div>
+                <h3>Live Date Availability</h3>
+                <p>Check open muhurtham and reception dates online anytime and send your booking inquiry in seconds.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-ivory">
+    <div class="container">
+        <div class="section-header">
+            <div class="eyebrow">Moments &amp; Spaces</div>
+            <h2 class="section-title">Inside the Maligai</h2>
+            <p class="section-sub">Browse recent celebrations and venue highlights.</p>
+        </div>
+
+        <div class="gallery-strip">
+            {% if recent_photos %}
+                {% for photo in recent_photos|slice:":3" %}
+                <div class="gallery-strip-item">
+                    <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:photo.event.title }}">
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="gallery-strip-item">
+                    <img src="{% static 'events/images/hero-hall.jpg' %}" alt="Kannaiya Muthammal Thirumana Maligai Exterior">
+                </div>
+                <div class="gallery-strip-item" style="display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted);font-size:14px;">
+                    Event photos uploaded by the admin will appear here automatically.
+                </div>
+                <div class="gallery-strip-item" style="display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted);font-size:14px;">
+                    Visit the Gallery or Availability page to explore more.
+                </div>
+            {% endif %}
+        </div>
+
+        <div style="text-align:center; margin-top: 32px;">
+            <a href="{% url 'gallery' %}" class="btn btn-outline">View Full Gallery &rarr;</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const heroBg = document.getElementById("heroBg");
+    const hero = document.getElementById("hero");
+    if (!heroBg || !hero) return;
+
+    let ticking = false;
+    function updateParallax() {
+        const scrollY = window.scrollY || window.pageYOffset;
+        const heroHeight = hero.offsetHeight;
+        if (scrollY <= heroHeight + 120) {
+            const offset = scrollY * 0.28;
+            heroBg.style.transform = `translate3d(0, ${offset}px, 0) scale(1.04)`;
+        }
+        ticking = false;
+    }
+
+    window.addEventListener("scroll", () => {
+        if (!ticking) {
+            window.requestAnimationFrame(updateParallax);
+            ticking = true;
+        }
+    }, { passive: true });
+})();
+</script>
+{% endblock %}

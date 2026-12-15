@@ -1,0 +1,143 @@
+{% extends "events/base.html" %}
+{% load static %}
+
+{% block title %}Halls &amp; Facilities — Kannaiya Muthammal Thirumana Maligai{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hall-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+    }
+
+    .hall-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 30px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.03);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hall-tag {
+        align-self: flex-start;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--maroon);
+        background: rgba(122, 12, 12, 0.08);
+        padding: 5px 12px;
+        border-radius: 999px;
+    }
+
+    .hall-card h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .hall-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+    }
+
+    .hall-list {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        color: var(--text);
+        font-size: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .cta-box {
+        margin-top: 48px;
+        background: var(--ivory);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+        .hall-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+    <h1>Halls &amp; Facilities</h1>
+    <p>Well-planned spaces tailored for weddings, engagements, receptions, and cultural gatherings.</p>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="hall-grid">
+            <div class="hall-card">
+                <span class="hall-tag">Main Mandapam</span>
+                <h2>Grand Wedding Hall</h2>
+                <p>Designed with clear sightlines to the ceremonial stage, bright lighting, and comfortable seating for large family gatherings.</p>
+                <ul class="hall-list">
+                    <li>Spacious elevated stage for Muhurtham &amp; Reception decor</li>
+                    <li>High-ceiling ventilation with fan &amp; lighting setup</li>
+                    <li>Flexible seating arrangement for guests</li>
+                </ul>
+            </div>
+
+            <div class="hall-card">
+                <span class="hall-tag">Dining</span>
+                <h2>Dining Hall &amp; Kitchen</h2>
+                <p>Dedicated dining area built to serve traditional banana-leaf meals and buffet spreads smoothly and hygienically.</p>
+                <ul class="hall-list">
+                    <li>Separate serving &amp; hand-wash stations</li>
+                    <li>Spacious kitchen &amp; catering prep area</li>
+                    <li>Clean water supply and waste management</li>
+                </ul>
+            </div>
+
+            <div class="hall-card">
+                <span class="hall-tag">Suites</span>
+                <h2>Bride &amp; Groom Rooms</h2>
+                <p>Private, comfortable dressing rooms located conveniently near the main stage for effortless wedding-day preparation.</p>
+                <ul class="hall-list">
+                    <li>Attached washrooms &amp; dressing mirrors</li>
+                    <li>Secure storage for luggage and valuables</li>
+                </ul>
+            </div>
+
+            <div class="hall-card">
+                <span class="hall-tag">Amenities</span>
+                <h2>Support &amp; Convenience</h2>
+                <p>Essential infrastructure to keep your celebration running without interruption from morning to night.</p>
+                <ul class="hall-list">
+                    <li>Power backup support for uninterrupted ceremonies</li>
+                    <li>Convenient roadside access for guests &amp; vehicles</li>
+                    <li>On-site staff assistance throughout your event</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="cta-box">
+            <div>
+                <h3 style="margin:0 0 6px;font-size:20px;">Planning an upcoming function?</h3>
+                <p style="margin:0;color:var(--muted);font-size:15px;">Check open dates on our live calendar or reach out to reserve your preferred date.</p>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <a href="{% url 'availability' %}" class="btn btn-maroon">Check Availability</a>
+                <a href="{% url 'contact' %}" class="btn btn-outline">Contact Us</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

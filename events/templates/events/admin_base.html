@@ -1,0 +1,287 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Maligai Admin{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --card: #ffffff;
+            --border: rgba(0, 0, 0, 0.08);
+            --text: #1d1d1f;
+            --muted: #6e6e73;
+            --red: #ff3b30;
+            --maroon: #7a0c0c;
+            --green: #2e9e49;
+            --radius: 14px;
+            --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            width: 256px;
+            flex-shrink: 0;
+            background: #ffffff;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 14px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 6px 8px 18px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-brand img {
+            height: 68px;
+            width: auto;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-brand span {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .side-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .side-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 11px 14px;
+            border-radius: 12px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .side-link:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .side-link.active {
+            background: rgba(255, 59, 48, 0.1);
+            color: var(--red);
+        }
+
+        .side-footer {
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* Main Content */
+        .main-wrap {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mobile-bar {
+            display: none;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 18px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 28px 32px;
+            max-width: 1180px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 4px;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .page-header p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .btn:hover { background: var(--bg); }
+
+        .btn-primary {
+            background: var(--red);
+            border-color: var(--red);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #e0352b;
+            border-color: #e0352b;
+        }
+
+        .btn-danger {
+            color: var(--red);
+            border-color: rgba(255, 59, 48, 0.25);
+            background: rgba(255, 59, 48, 0.06);
+        }
+
+        .btn-danger:hover { background: rgba(255, 59, 48, 0.14); }
+
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; }
+            .mobile-bar { display: flex; }
+            .sidebar {
+                display: none;
+                width: 100%;
+                height: auto;
+                position: static;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 10px 14px;
+            }
+            .sidebar.open { display: flex; }
+            .sidebar-brand { display: none; }
+            .main-content { padding: 20px 16px; }
+        }
+
+        @media print {
+            .sidebar, .mobile-bar, .no-print { display: none !important; }
+            body, .layout, .main-wrap, .main-content {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: none !important;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="layout">
+    <div class="mobile-bar">
+        <div style="display:flex;align-items:center;gap:10px;font-weight:700;">
+            <img src="{% static 'events/images/logo.png' %}" alt="Logo" style="height:36px;width:auto;">
+            <span>Maligai Admin</span>
+        </div>
+        <button type="button" class="btn" id="sideToggle">&#9776; Menu</button>
+    </div>
+
+    <aside class="sidebar" id="sidebar">
+        <div>
+            <div class="sidebar-brand">
+                <img src="{% static 'events/images/logo.png' %}" alt="Maligai Logo">
+                <span>Admin Panel</span>
+            </div>
+
+            <nav class="side-nav">
+                <a href="{% url 'admin_dashboard' %}" class="side-link {% if active_page == 'booking' %}active{% endif %}">
+                    <span>&#127915;</span> Book Event
+                </a>
+                <a href="{% url 'admin_calendar' %}" class="side-link {% if active_page == 'calendar' %}active{% endif %}">
+                    <span>&#128197;</span> Apple Calendar
+                </a>
+                <a href="{% url 'admin_photos' %}" class="side-link {% if active_page == 'photos' %}active{% endif %}">
+                    <span>&#128247;</span> Gallery Photos
+                </a>
+                <a href="{% url 'admin_billing' %}" class="side-link {% if active_page == 'billing' %}active{% endif %}">
+                    <span>&#129534;</span> Generate Bill
+                </a>
+            </nav>
+        </div>
+
+        <div class="side-footer">
+            <a href="{% url 'home' %}" target="_blank" class="side-link">
+                <span>&#8599;</span> View Website
+            </a>
+            <a href="{% url 'admin_logout' %}" class="side-link">
+                <span>&#128682;</span> Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <div class="main-wrap">
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script>
+(() => {
+    const toggle = document.getElementById("sideToggle");
+    const sidebar = document.getElementById("sidebar");
+    if (toggle && sidebar) {
+        toggle.addEventListener("click", () => sidebar.classList.toggle("open"));
+    }
+})();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
