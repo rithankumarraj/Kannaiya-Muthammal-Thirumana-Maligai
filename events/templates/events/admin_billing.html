@@ -210,15 +210,55 @@
     }
 
     @media print {
+        @page {
+            size: A4;
+            margin: 14mm;
+        }
         .invoice-sheet {
             border: none !important;
             box-shadow: none !important;
             padding: 0 !important;
+            margin: 0 !important;
         }
-        .field input, .field textarea, .items-table input, .total-row input {
+        .inv-header {
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            align-items: flex-start !important;
+        }
+        .inv-meta {
+            text-align: right !important;
+        }
+        .inv-client-grid {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+        }
+        .field input,
+        .field textarea,
+        .items-table input,
+        .total-row input,
+        #billNumberInput {
             border: none !important;
             background: transparent !important;
             padding: 2px 0 !important;
+            box-shadow: none !important;
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: textfield !important;
+        }
+        input::placeholder,
+        textarea::placeholder {
+            color: transparent !important;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            display: none !important;
+            -webkit-appearance: none !important;
+        }
+        .items-table textarea,
+        textarea {
+            resize: none !important;
         }
     }
 </style>
@@ -274,7 +314,7 @@
 
     <div class="inv-client-grid">
         <div class="field">
-            <label for="clientNameInput">Client / Event Name *</label>
+            <label for="clientNameInput">Client / Event Name <span class="no-print">*</span></label>
             <input type="text" id="clientNameInput" placeholder="e.g. Karthik &amp; Priya Wedding">
         </div>
         <div class="field">
