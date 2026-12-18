@@ -4,17 +4,18 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "maligai_site.settings")
 
 from django.core.management import call_command
 from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from maligai_site.wsgi import application
 
 
 def _ensure_db_ready():
-    """Run migrations and create default admin user if tables are missing (e.g. cold-start /tmp SQLite on Vercel)."""
+    """Apply any pending migrations on cold start and ensure default admin exists."""
     try:
-        tables = set(connection.introspection.table_names())
+        executor = MigrationExecutor(connection)
+        plan = executor.migration_plan(executor.loader.graph.leaf_nodes())
+        if plan:
+            call_command("migrate", interactive=False, verbosity=0)
     except Exception:
-        tables = set()
-
-    if "events_eventphoto" not in tables or "events_event" not in tables:
         call_command("migrate", interactive=False, verbosity=0)
 
     from django.contrib.auth import get_user_model
