@@ -4,6 +4,7 @@ from datetime import date, time
 from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_http_methods
 
 from decimal import Decimal
@@ -13,17 +14,20 @@ from .models import BookingBill, ContactInquiry, Event, EventPhoto
 ALLOWED_COLORS = {choice[0] for choice in Event.COLOR_CHOICES}
 
 
+@cache_control(public=True, max_age=60, s_maxage=120)
 def home(request):
     """Public home page with parallax hero banner and venue highlights."""
     recent_photos = EventPhoto.objects.select_related("event").order_by("-uploaded_at")[:6]
     return render(request, "events/home.html", {"recent_photos": recent_photos})
 
 
+@cache_control(public=True, max_age=300, s_maxage=3600)
 def halls(request):
     """Halls and facilities overview page."""
     return render(request, "events/halls.html")
 
 
+@cache_control(public=True, max_age=60, s_maxage=120)
 def gallery(request):
     """Public photo gallery powered by admin-uploaded event photos."""
     photos = EventPhoto.objects.select_related("event").order_by("-uploaded_at")
@@ -70,6 +74,7 @@ def availability(request):
     )
 
 
+@cache_control(public=True, max_age=300, s_maxage=3600)
 def about(request):
     """About Us page."""
     return render(request, "events/about.html")
