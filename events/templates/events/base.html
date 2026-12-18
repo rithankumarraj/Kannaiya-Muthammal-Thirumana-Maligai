@@ -74,10 +74,14 @@
         }
 
         .brand img {
-            height: 54px;
+            height: 64px;
             width: auto;
             display: block;
             object-fit: contain;
+        }
+
+        .mobile-actions {
+            display: none;
         }
 
         .nav-links {
@@ -332,15 +336,53 @@
         }
 
         @media (max-width: 900px) {
-            .site-header { height: 70px; }
-            .brand img { height: 46px; }
-            .nav-inner { padding: 0 18px; }
+            .site-header {
+                height: auto;
+                padding: 12px 0 0;
+            }
+            .nav-inner {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding: 0;
+            }
+            .brand {
+                justify-content: center;
+                padding: 4px 18px 12px;
+                border-bottom: 1px solid var(--border-nav);
+            }
+            .brand img {
+                height: 82px;
+            }
+            .mobile-actions {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 10px 18px;
+                gap: 12px;
+            }
+            .mobile-contact-btn {
+                background: var(--maroon);
+                color: #faf7f2;
+                text-decoration: none;
+                font-size: 12.5px;
+                font-weight: 600;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                padding: 10px 18px;
+                border-radius: var(--radius);
+            }
             .container { padding: 0 18px; }
-            .menu-toggle { display: inline-flex; }
+            .menu-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 8px 13px;
+            }
             .nav-links {
                 display: none;
                 position: absolute;
-                top: 70px;
+                top: 100%;
                 left: 0;
                 right: 0;
                 background: var(--ivory);
@@ -351,7 +393,7 @@
                 border-bottom: 1px solid var(--hairline);
             }
             .nav-links a { padding: 10px 0; }
-            .nav-links a.nav-cta { text-align: center; margin-top: 6px; }
+            .nav-links a.nav-cta { display: none; }
             .nav-links.open { display: flex; }
             .footer-grid { grid-template-columns: 1fr; gap: 28px; }
             .section { padding: 52px 0; }
@@ -369,7 +411,10 @@
             <img src="{% static 'events/images/logo.png' %}" alt="Kannaiya Muthammal Thirumana Maligai">
         </a>
 
-        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+        <div class="mobile-actions">
+            <a href="{% url 'contact' %}" class="mobile-contact-btn">Contact Us</a>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+        </div>
 
         <ul class="nav-links" id="navLinks">
             <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
