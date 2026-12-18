@@ -17,14 +17,22 @@
         padding-top: 88px;
     }
 
-    .hero-bg {
+    .hero-bg-wrap {
         position: absolute;
         inset: -8% 0;
+        will-change: transform;
+        transform: translate3d(0, 0, 0);
+    }
+
+    .hero-bg {
+        width: 100%;
+        height: 100%;
         background-image: url("{% static 'events/images/hero-stage.jpg' %}");
         background-size: cover;
         background-position: center center;
+        transform: scale(1.08);
+        animation: kenBurns 8s ease-out forwards;
         will-change: transform;
-        transform: translate3d(0, 0, 0) scale(1.04);
     }
 
     .hero-overlay {
@@ -47,16 +55,68 @@
         text-align: center;
     }
 
+    @keyframes kenBurns {
+        from { transform: scale(1.08); }
+        to { transform: scale(1); }
+    }
+
+    @keyframes maskLineReveal {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 100%, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes riseFade {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 16px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes dividerFade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .reveal-mask {
+        display: block;
+        overflow: hidden;
+    }
+
+    .reveal-line {
+        display: block;
+        opacity: 0;
+        transform: translate3d(0, 100%, 0);
+        animation: maskLineReveal 0.85s var(--ease-luxury) forwards;
+    }
+
+    .hero-kicker-wrap {
+        display: inline-block;
+        overflow: hidden;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(226, 200, 143, 0.55);
+        animation: dividerFade 0.9s var(--ease-luxury) 0.1s both;
+    }
+
     .hero-kicker {
+        display: block;
         font-size: 12px;
         font-weight: 600;
         letter-spacing: 0.18em;
         text-transform: uppercase;
         color: #e2c88f;
-        margin-bottom: 16px;
-        padding-bottom: 12px;
-        display: inline-block;
-        border-bottom: 1px solid rgba(226, 200, 143, 0.55);
+        opacity: 0;
+        animation: maskLineReveal 0.85s var(--ease-luxury) 0.1s forwards;
     }
 
     .hero h1 {
@@ -70,11 +130,16 @@
         text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
     }
 
+    .hero-line-1 { animation-delay: 0.25s; }
+    .hero-line-2 { animation-delay: 0.4s; }
+
     .hero-actions {
         display: flex;
         justify-content: center;
         flex-wrap: wrap;
         gap: 14px;
+        opacity: 0;
+        animation: riseFade 0.85s var(--ease-luxury) 0.55s forwards;
     }
 
     /* Bottom Venue Specs Strip */
@@ -96,9 +161,24 @@
     .spec-item {
         padding: 18px 24px;
         border-right: 1px solid rgba(250, 247, 242, 0.14);
+        opacity: 0;
+        animation: riseFade 0.75s var(--ease-luxury) forwards;
     }
 
+    .spec-item:nth-child(1) { animation-delay: 0.7s; }
+    .spec-item:nth-child(2) { animation-delay: 0.78s; }
+    .spec-item:nth-child(3) { animation-delay: 0.86s; }
+    .spec-item:nth-child(4) { animation-delay: 0.94s; }
+
     .spec-item:last-child { border-right: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-bg, .reveal-line, .hero-kicker-wrap, .hero-kicker, .hero-actions, .spec-item {
+            animation: none !important;
+            opacity: 1 !important;
+            transform: none !important;
+        }
+    }
 
     .spec-label {
         font-size: 10.5px;
@@ -180,7 +260,7 @@
     }
 
     .editorial-img:hover img {
-        transform: scale(1.03);
+        transform: scale(1.04);
     }
 
     /* Gallery Strip */
@@ -203,10 +283,10 @@
         height: 100%;
         object-fit: cover;
         display: block;
-        transition: transform 0.45s ease;
+        transition: transform 0.7s var(--ease-luxury);
     }
 
-    .gallery-strip-item:hover img { transform: scale(1.03); }
+    .gallery-strip-item:hover img { transform: scale(1.04); }
 
     @media (max-width: 960px) {
         .specs-grid { grid-template-columns: repeat(2, 1fr); }
@@ -262,12 +342,19 @@
 
 {% block content %}
 <section class="hero" id="hero">
-    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-bg-wrap" id="heroBg">
+        <div class="hero-bg"></div>
+    </div>
     <div class="hero-overlay"></div>
 
     <div class="hero-center">
-        <div class="hero-kicker">கன்னையா முத்தம்மாள் திருமண மாளிகை</div>
-        <h1>Kannaiya Muthammal<br>Thirumana Maligai</h1>
+        <div class="hero-kicker-wrap">
+            <span class="hero-kicker">கன்னையா முத்தம்மாள் திருமண மாளிகை</span>
+        </div>
+        <h1>
+            <span class="reveal-mask"><span class="reveal-line hero-line-1">Kannaiya Muthammal</span></span>
+            <span class="reveal-mask"><span class="reveal-line hero-line-2">Thirumana Maligai</span></span>
+        </h1>
         <div class="hero-actions">
             <a href="{% url 'availability' %}" class="btn btn-maroon">Check Availability</a>
             <a href="{% url 'halls' %}" class="btn btn-outline-light">Explore the Halls</a>
@@ -304,7 +391,8 @@
             <p class="section-sub">Designed with quiet dignity for traditional South Indian muhurthams, receptions, and family milestones.</p>
         </div>
 
-        <div class="arch-grid">
+        <div style="height:1px;background:var(--hairline);" class="hairline-draw"></div>
+        <div class="arch-grid" style="border-top:none;">
             <div class="arch-cell">
                 <div class="arch-index">01</div>
                 <h3>Main Hall &amp; Side Hall</h3>
@@ -392,8 +480,8 @@
         const scrollY = window.scrollY || window.pageYOffset;
         const heroHeight = hero.offsetHeight;
         if (scrollY <= heroHeight + 120) {
-            const offset = scrollY * 0.24;
-            heroBg.style.transform = `translate3d(0, ${offset}px, 0) scale(1.04)`;
+            const offset = scrollY * 0.22;
+            heroBg.style.transform = `translate3d(0, ${offset}px, 0)`;
         }
         ticking = false;
     }
