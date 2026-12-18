@@ -377,11 +377,10 @@
             }
             .mobile-actions.retracted {
                 max-height: 0;
-                padding-top: 0;
-                padding-bottom: 0;
+                padding: 0 18px;
                 opacity: 0;
                 transform: translateY(-100%);
-                border-bottom-color: transparent;
+                border-bottom-width: 0;
                 pointer-events: none;
             }
             .mobile-contact-btn {
@@ -403,21 +402,38 @@
                 padding: 8px 13px;
             }
             .nav-links {
-                display: none;
+                display: flex;
                 position: absolute;
                 top: 100%;
                 left: 0;
                 right: 0;
                 background: var(--ivory);
                 flex-direction: column;
-                align-items: stretch;
-                gap: 6px;
-                padding: 14px 18px 20px;
-                border-bottom: 1px solid var(--hairline);
+                align-items: flex-start;
+                gap: 4px;
+                padding: 0 20px;
+                max-height: 0;
+                opacity: 0;
+                transform: translateY(-6px);
+                overflow: hidden;
+                pointer-events: none;
+                border-bottom: 1px solid transparent;
+                transition: max-height 0.28s ease, opacity 0.22s ease, transform 0.24s ease, padding 0.24s ease, border-color 0.24s ease;
             }
-            .nav-links a { padding: 10px 0; }
+            .nav-links.open {
+                max-height: 360px;
+                opacity: 1;
+                transform: translateY(0);
+                padding: 12px 20px 18px;
+                pointer-events: auto;
+                border-bottom-color: var(--hairline);
+            }
+            .nav-links a {
+                display: inline-block;
+                padding: 2px 0;
+                margin: 5px 0;
+            }
             .nav-links a.nav-cta { display: none; }
-            .nav-links.open { display: flex; }
             .footer-grid { grid-template-columns: 1fr; gap: 28px; }
             .section { padding: 52px 0; }
             .section-header { margin-bottom: 32px; }
