@@ -447,7 +447,7 @@
 
         @media (max-width: 900px) {
             body {
-                padding-top: 162px;
+                padding-top: 168px;
             }
             .site-header,
             .site-header.scrolled {
@@ -711,6 +711,15 @@
         });
 
         const allObserved = [...document.querySelectorAll(".reveal-up, .reveal-curtain, .hairline-draw")];
+        const revealVisible = () => {
+            allObserved.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight + 60) {
+                    el.classList.add("is-visible");
+                }
+            });
+        };
+
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -718,9 +727,11 @@
                     observer.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.2 });
+        }, { threshold: 0.05, rootMargin: "0px 0px 60px 0px" });
 
         allObserved.forEach(el => observer.observe(el));
+        requestAnimationFrame(revealVisible);
+        setTimeout(revealVisible, 500);
     }
 })();
 </script>
