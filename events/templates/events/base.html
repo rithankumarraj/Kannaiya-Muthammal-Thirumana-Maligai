@@ -332,23 +332,31 @@
         }
 
         @media (max-width: 900px) {
+            .site-header { height: 70px; }
+            .brand img { height: 46px; }
+            .nav-inner { padding: 0 18px; }
+            .container { padding: 0 18px; }
             .menu-toggle { display: inline-flex; }
             .nav-links {
                 display: none;
                 position: absolute;
-                top: 80px;
+                top: 70px;
                 left: 0;
                 right: 0;
                 background: var(--ivory);
                 flex-direction: column;
-                align-items: flex-start;
-                gap: 12px;
-                padding: 18px 28px 24px;
+                align-items: stretch;
+                gap: 6px;
+                padding: 14px 18px 20px;
                 border-bottom: 1px solid var(--hairline);
             }
+            .nav-links a { padding: 10px 0; }
+            .nav-links a.nav-cta { text-align: center; margin-top: 6px; }
             .nav-links.open { display: flex; }
-            .footer-grid { grid-template-columns: 1fr; }
-            .section { padding: 68px 0; }
+            .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+            .section { padding: 52px 0; }
+            .section-header { margin-bottom: 32px; }
+            .page-banner { padding: 44px 18px; }
         }
     </style>
     {% block extra_css %}{% endblock %}
