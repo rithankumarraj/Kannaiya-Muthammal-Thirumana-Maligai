@@ -335,6 +335,39 @@
             color: rgba(250, 247, 242, 0.48);
         }
 
+        /* Editorial Scroll-Reveal & Micro-Motion */
+        .reveal {
+            opacity: 0;
+            transform: translate3d(0, 18px, 0);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        @keyframes bannerFade {
+            from { opacity: 0; transform: translate3d(0, 12px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        .page-banner .eyebrow,
+        .page-banner h1,
+        .page-banner p {
+            animation: bannerFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .page-banner h1 { animation-delay: 0.08s; }
+        .page-banner p { animation-delay: 0.16s; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .page-banner .eyebrow, .page-banner h1, .page-banner p { animation: none; }
+        }
+
         @media (max-width: 900px) {
             body {
                 padding-top: 162px;
@@ -566,6 +599,35 @@
                 ticking = true;
             }
         }, { passive: true });
+    }
+
+    // Luxury Scroll-Reveal Observer
+    const revealTargets = document.querySelectorAll(
+        ".section-header, .arch-cell, .hall-card, .gallery-card, .gallery-strip-item, " +
+        ".editorial-split > div, .about-grid > div, .info-card, .form-card, .card, .venue-showcase, .cta-box"
+    );
+
+    if ("IntersectionObserver" in window && revealTargets.length) {
+        revealTargets.forEach((el, idx) => {
+            el.classList.add("reveal");
+            const siblingIndex = Array.from(el.parentElement ? el.parentElement.children : []).indexOf(el);
+            if (siblingIndex > 0) {
+                el.style.transitionDelay = `${Math.min(siblingIndex * 90, 270)}ms`;
+            }
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+
+        revealTargets.forEach(el => observer.observe(el));
+    } else {
+        revealTargets.forEach(el => el.classList.add("is-visible"));
     }
 })();
 </script>
