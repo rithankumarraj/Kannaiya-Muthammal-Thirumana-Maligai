@@ -91,13 +91,40 @@
         cursor: zoom-in;
     }
 
+    .photo-view-body {
+        padding: 14px 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .photo-view-title {
+        font-family: var(--font-serif);
+        font-size: 19px;
+        font-weight: 600;
+        color: var(--text);
+        margin: 0;
+    }
+
+    .photo-view-sub {
+        font-size: 11.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0;
+    }
+
     .photo-edit-body {
         padding: 14px;
-        display: flex;
+        display: none;
         flex-direction: column;
         gap: 8px;
         border-top: 1px solid var(--border);
     }
+
+    .photo-card.editing .photo-view-body { display: none; }
+    .photo-card.editing .photo-edit-body { display: flex; }
 
     .photo-edit-body input {
         width: 100%;
@@ -194,6 +221,19 @@
     {% for photo in photos %}
     <div class="photo-card" data-photo-id="{{ photo.id }}">
         <img src="{{ photo.display_url }}" alt="{% if photo.caption %}{{ photo.caption }}{% else %}Gallery Photo{% endif %}" class="zoomable">
+
+        <div class="photo-view-body">
+            <p class="photo-view-title">{% if photo.caption %}{{ photo.caption }}{% elif photo.event %}{{ photo.event.title }}{% else %}Gallery Photo{% endif %}</p>
+            <p class="photo-view-sub">{% if photo.subcaption %}{{ photo.subcaption }}{% elif photo.event %}{{ photo.event.date|date:"M j, Y" }}{% else %}{{ photo.uploaded_at|date:"M j, Y" }}{% endif %}</p>
+            <div class="photo-actions" style="margin-top:8px;">
+                <span class="save-status"></span>
+                <div style="display:flex;gap:6px;margin-left:auto;">
+                    <button type="button" class="btn edit-photo-btn" style="padding:6px 12px;font-size:12px;">Edit</button>
+                    <button type="button" class="btn btn-danger delete-photo-btn" data-id="{{ photo.id }}" style="padding:6px 12px;font-size:12px;">Delete</button>
+                </div>
+            </div>
+        </div>
+
         <div class="photo-edit-body">
             <div class="field">
                 <label>Caption</label>
@@ -204,10 +244,9 @@
                 <input type="text" class="edit-subcaption" value="{{ photo.subcaption }}" placeholder="Enter subcaption">
             </div>
             <div class="photo-actions">
-                <span class="save-status"></span>
                 <div style="display:flex;gap:6px;margin-left:auto;">
+                    <button type="button" class="btn cancel-edit-btn" style="padding:6px 12px;font-size:12px;">Cancel</button>
                     <button type="button" class="btn btn-primary save-photo-btn" data-id="{{ photo.id }}" style="padding:6px 12px;font-size:12px;">Save</button>
-                    <button type="button" class="btn btn-danger delete-photo-btn" data-id="{{ photo.id }}" style="padding:6px 12px;font-size:12px;">Delete</button>
                 </div>
             </div>
         </div>
@@ -249,6 +288,18 @@
         }
     });
 
+    document.querySelectorAll(".edit-photo-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            btn.closest(".photo-card").classList.add("editing");
+        });
+    });
+
+    document.querySelectorAll(".cancel-edit-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            btn.closest(".photo-card").classList.remove("editing");
+        });
+    });
+
     document.querySelectorAll(".save-photo-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
             const id = btn.dataset.id;
@@ -257,7 +308,7 @@
             const subcaption = card.querySelector(".edit-subcaption").value;
             const status = card.querySelector(".save-status");
 
-            status.textContent = "Saving...";
+            btn.textContent = "Saving...";
             const res = await fetch(`/admin/photos/api/${id}/`, {
                 method: "POST",
                 headers: {
@@ -266,7 +317,14 @@
                 },
                 body: JSON.stringify({ caption, subcaption })
             });
-            status.textContent = res.ok ? "Saved" : "Error";
+            btn.textContent = "Save";
+            if (res.ok) {
+                card.querySelector(".photo-view-title").textContent = caption.trim() || "Gallery Photo";
+                card.querySelector(".photo-view-sub").textContent = subcaption.trim();
+                card.classList.remove("editing");
+                status.textContent = "Saved";
+                setTimeout(() => { status.textContent = ""; }, 2000);
+            }
         });
     });
 
