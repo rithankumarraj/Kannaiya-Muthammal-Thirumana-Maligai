@@ -196,12 +196,20 @@
         { name: "Full Day (06:00 AM – 11:00 PM)", start: "06:00", end: "23:00" }
     ];
 
+    function toMinutes(t) {
+        if (!t) return null;
+        const [h, m] = t.split(":").map(Number);
+        return h * 60 + m;
+    }
+
     function isSlotBooked(hallBookings, slot) {
+        const s2 = toMinutes(slot.start);
+        const e2 = toMinutes(slot.end);
         return hallBookings.some(b => {
             if (!b.start_time) return true;
-            if (b.start_time === "06:00" && b.end_time === "23:00") return true;
-            if (slot.start === "06:00" && slot.end === "23:00") return true;
-            return b.start_time === slot.start && b.end_time === slot.end;
+            const s1 = toMinutes(b.start_time);
+            const e1 = b.end_time ? toMinutes(b.end_time) : 23 * 60 + 59;
+            return s1 < e2 && s2 < e1;
         });
     }
 

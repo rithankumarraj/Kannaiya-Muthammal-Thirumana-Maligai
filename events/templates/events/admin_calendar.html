@@ -808,6 +808,24 @@
         { key: "custom", name: "Custom", start: "", end: "", label: "Choose custom timing" }
     ];
 
+    function toMinutes(t) {
+        if (!t) return null;
+        const [h, m] = t.split(":").map(Number);
+        return h * 60 + m;
+    }
+
+    function findHallOverlap(dayEvents, hallKey, slot) {
+        const s2 = toMinutes(slot.start);
+        const e2 = toMinutes(slot.end);
+        return dayEvents.find(ev => {
+            if ((ev.hall || "hall1") !== hallKey) return false;
+            if (!ev.start_time) return true;
+            const s1 = toMinutes(ev.start_time);
+            const e1 = ev.end_time ? toMinutes(ev.end_time) : 23 * 60 + 59;
+            return s1 < e2 && s2 < e1;
+        }) || null;
+    }
+
     function buildExpandedDayDrawer(iso, monthEvents) {
         const dayEvents = monthEvents.filter(ev => ev.date === iso);
         const drawer = document.createElement("div");
@@ -839,17 +857,22 @@
 
         const matchedIds = new Set();
         SESSIONS.forEach(slot => {
-            let matches = [];
+            let hall1Ev = null;
+            let hall2Ev = null;
+            let customMatches = [];
+
             if (slot.key !== "custom") {
-                matches = dayEvents.filter(ev => ev.start_time === slot.start && ev.end_time === slot.end);
-                matches.forEach(m => matchedIds.add(m.id));
+                hall1Ev = findHallOverlap(dayEvents, "hall1", slot);
+                hall2Ev = findHallOverlap(dayEvents, "hall2", slot);
+                if (hall1Ev && hall1Ev.start_time === slot.start && hall1Ev.end_time === slot.end) matchedIds.add(hall1Ev.id);
+                if (hall2Ev && hall2Ev.start_time === slot.start && hall2Ev.end_time === slot.end) matchedIds.add(hall2Ev.id);
             } else {
-                matches = dayEvents.filter(ev => !matchedIds.has(ev.id));
+                customMatches = dayEvents.filter(ev => !matchedIds.has(ev.id));
             }
 
-            const hall1Ev = matches.find(ev => ev.hall === "hall1");
-            const hall2Ev = matches.find(ev => ev.hall === "hall2");
-            const bookedCount = matches.length;
+            const bookedCount = slot.key !== "custom"
+                ? (hall1Ev ? 1 : 0) + (hall2Ev ? 1 : 0)
+                : customMatches.length;
 
             const card = document.createElement("div");
             card.className = "drawer-slot-card";
@@ -894,7 +917,7 @@
                     chipsWrap.appendChild(chip);
                 });
             } else {
-                matches.forEach(ev => {
+                customMatches.forEach(ev => {
                     const chip = document.createElement("button");
                     chip.type = "button";
                     chip.className = "hall-chip booked-chip";

@@ -385,6 +385,25 @@ def _parse_time(value):
     return time(int(parts[0]), int(parts[1]))
 
 
+def _times_overlap(s1, e1, s2, e2):
+    """Return True if two time intervals on the same date & hall overlap."""
+    start1 = s1 or time(0, 0)
+    end1 = e1 or time(23, 59)
+    start2 = s2 or time(0, 0)
+    end2 = e2 or time(23, 59)
+    return start1 < end2 and start2 < end1
+
+
+def _find_hall_conflict(event_date, hall, start_time, end_time, exclude_id=None):
+    qs = Event.objects.filter(date=event_date, hall=hall)
+    if exclude_id is not None:
+        qs = qs.exclude(pk=exclude_id)
+    for existing in qs:
+        if _times_overlap(start_time, end_time, existing.start_time, existing.end_time):
+            return existing
+    return None
+
+
 def _extract_payload(request):
     if request.content_type and request.content_type.startswith("application/json"):
         try:
@@ -432,6 +451,14 @@ def api_events(request):
     hall = data.get("hall") or "hall1"
     if hall not in {"hall1", "hall2"}:
         hall = "hall1"
+
+    conflict = _find_hall_conflict(event_date, hall, start_time, end_time)
+    if conflict:
+        hall_name = dict(Event.HALL_CHOICES).get(hall, hall)
+        return JsonResponse(
+            {"error": f"{hall_name} is already booked during this time ({conflict.title})."},
+            status=400,
+        )
 
     event = Event.objects.create(
         title=title,
@@ -481,6 +508,16 @@ def api_event_detail(request, event_id):
     hall = data.get("hall")
     if hall in {"hall1", "hall2"}:
         event.hall = hall
+
+    conflict = _find_hall_conflict(
+        event.date, event.hall, event.start_time, event.end_time, exclude_id=event.id
+    )
+    if conflict:
+        hall_name = dict(Event.HALL_CHOICES).get(event.hall, event.hall)
+        return JsonResponse(
+            {"error": f"{hall_name} is already booked during this time ({conflict.title})."},
+            status=400,
+        )
 
     event.title = title
     event.notes = (data.get("notes") or "").strip()
