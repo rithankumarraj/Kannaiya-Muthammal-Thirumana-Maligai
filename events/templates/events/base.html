@@ -337,8 +337,12 @@
 
         @media (max-width: 900px) {
             .site-header {
+                position: sticky;
+                top: 0;
                 height: auto;
-                padding: 12px 0 0;
+                padding: 0;
+                background: transparent;
+                border-bottom: none;
             }
             .nav-inner {
                 flex-direction: column;
@@ -347,19 +351,38 @@
                 padding: 0;
             }
             .brand {
+                position: relative;
+                z-index: 2;
                 justify-content: center;
-                padding: 4px 18px 12px;
+                padding: 12px 18px;
+                background: rgba(250, 247, 242, 0.98);
                 border-bottom: 1px solid var(--border-nav);
             }
             .brand img {
-                height: 82px;
+                height: 78px;
             }
             .mobile-actions {
+                position: relative;
+                z-index: 1;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 padding: 10px 18px;
                 gap: 12px;
+                background: rgba(250, 247, 242, 0.96);
+                border-bottom: 1px solid var(--border-nav);
+                max-height: 72px;
+                overflow: hidden;
+                transition: transform 0.28s ease, max-height 0.28s ease, padding 0.28s ease, opacity 0.2s ease, border-color 0.28s ease;
+            }
+            .mobile-actions.retracted {
+                max-height: 0;
+                padding-top: 0;
+                padding-bottom: 0;
+                opacity: 0;
+                transform: translateY(-100%);
+                border-bottom-color: transparent;
+                pointer-events: none;
             }
             .mobile-contact-btn {
                 background: var(--maroon);
@@ -467,8 +490,26 @@
 (() => {
     const toggle = document.getElementById("menuToggle");
     const links = document.getElementById("navLinks");
+    const mobileActions = document.querySelector(".mobile-actions");
     if (toggle && links) {
         toggle.addEventListener("click", () => links.classList.toggle("open"));
+    }
+
+    if (mobileActions) {
+        let lastY = window.scrollY || window.pageYOffset;
+        window.addEventListener("scroll", () => {
+            if (window.innerWidth > 900) return;
+            const currentY = window.scrollY || window.pageYOffset;
+            const menuOpen = links && links.classList.contains("open");
+            if (currentY <= 40 || menuOpen) {
+                mobileActions.classList.remove("retracted");
+            } else if (currentY > lastY + 6) {
+                mobileActions.classList.add("retracted");
+            } else if (currentY < lastY - 6) {
+                mobileActions.classList.remove("retracted");
+            }
+            lastY = Math.max(0, currentY);
+        }, { passive: true });
     }
 })();
 </script>
