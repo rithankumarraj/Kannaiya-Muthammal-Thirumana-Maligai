@@ -92,7 +92,7 @@
             <div class="gallery-card" data-src="{{ photo.display_url }}">
                 <img src="{{ photo.display_url }}" alt="{{ photo.caption|default:'Gallery Photo' }}">
                 <div class="gallery-meta">
-                    <p class="gallery-meta-title">{{ photo.caption|default:photo.event.title|default:"Celebration Moment" }}</p>
+                    <p class="gallery-meta-title">{% if photo.caption %}{{ photo.caption }}{% elif photo.event %}{{ photo.event.title }}{% else %}Celebration Moment{% endif %}</p>
                     <p class="gallery-meta-date">{% if photo.subcaption %}{{ photo.subcaption }}{% elif photo.event %}{{ photo.event.date|date:"F j, Y" }}{% else %}{{ photo.uploaded_at|date:"F j, Y" }}{% endif %}</p>
                 </div>
             </div>

@@ -193,7 +193,7 @@
 <div class="gallery-grid">
     {% for photo in photos %}
     <div class="photo-card" data-photo-id="{{ photo.id }}">
-        <img src="{{ photo.display_url }}" alt="{{ photo.caption|default:'Gallery Photo' }}" class="zoomable">
+        <img src="{{ photo.display_url }}" alt="{% if photo.caption %}{{ photo.caption }}{% else %}Gallery Photo{% endif %}" class="zoomable">
         <div class="photo-edit-body">
             <div class="field">
                 <label>Caption</label>
