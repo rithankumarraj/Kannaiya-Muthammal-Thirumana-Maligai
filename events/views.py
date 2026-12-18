@@ -349,6 +349,20 @@ def admin_calendar(request):
 
 
 @_require_staff
+def admin_inquiries(request):
+    """Dedicated admin page to view and manage customer inquiries from Contact Us."""
+    inquiries = ContactInquiry.objects.all()
+    return render(
+        request,
+        "events/admin_inquiries.html",
+        {
+            "active_page": "inquiries",
+            "inquiries": inquiries,
+        },
+    )
+
+
+@_require_staff
 @require_http_methods(["DELETE"])
 def api_inquiry_delete(request, inquiry_id):
     """Delete a customer inquiry."""

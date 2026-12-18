@@ -1,0 +1,114 @@
+{% extends "events/admin_base.html" %}
+
+{% block title %}Inquiries — Maligai Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .inquiry-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .inquiry-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .inquiry-name {
+        font-family: var(--font-serif);
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--text);
+        margin: 0 0 4px;
+    }
+
+    .inquiry-meta {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0 0 10px;
+    }
+
+    .inquiry-msg {
+        font-size: 14.5px;
+        color: var(--text);
+        margin: 0;
+        line-height: 1.6;
+        white-space: pre-line;
+    }
+
+    .inquiry-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 760px) {
+        .inquiry-card { flex-direction: column; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Customer Inquiries</h1>
+    <p>Messages submitted from the public Contact Us page.</p>
+</div>
+
+<div class="inquiry-list">
+    {% for item in inquiries %}
+    <div class="inquiry-card" data-inquiry-id="{{ item.id }}">
+        <div>
+            <h2 class="inquiry-name">{{ item.name }}</h2>
+            <div class="inquiry-meta">
+                Phone: <strong>{{ item.phone }}</strong>
+                {% if item.event_date %} &middot; Preferred Date: <strong>{{ item.event_date|date:"M j, Y" }}</strong>{% endif %}
+                {% if item.email %} &middot; {{ item.email }}{% endif %}
+                &middot; Received {{ item.created_at|date:"M j, Y, g:i A" }}
+            </div>
+            {% if item.message %}
+            <p class="inquiry-msg">{{ item.message }}</p>
+            {% endif %}
+        </div>
+
+        <div class="inquiry-actions">
+            <a href="tel:{{ item.phone }}" class="btn btn-primary" style="padding:7px 12px;font-size:12px;">Call</a>
+            <button type="button" class="btn btn-danger delete-inquiry-btn" data-id="{{ item.id }}" style="padding:7px 12px;font-size:12px;">Delete</button>
+        </div>
+    </div>
+    {% empty %}
+    <div class="inquiry-card">
+        <p class="inquiry-msg" style="color:var(--muted);">No customer inquiries yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const CSRF_TOKEN = "{{ csrf_token }}";
+    document.querySelectorAll(".delete-inquiry-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            if (!confirm("Delete this inquiry?")) return;
+            const id = btn.dataset.id;
+            const res = await fetch(`/admin/api/inquiries/${id}/`, {
+                method: "DELETE",
+                headers: { "X-CSRFToken": CSRF_TOKEN }
+            });
+            if (res.ok) {
+                const card = document.querySelector(`[data-inquiry-id="${id}"]`);
+                if (card) card.remove();
+            }
+        });
+    });
+})();
+</script>
+{% endblock %}

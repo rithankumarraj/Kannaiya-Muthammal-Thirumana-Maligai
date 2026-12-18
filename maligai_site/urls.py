@@ -11,6 +11,7 @@ urlpatterns = [
     path("admin/logout/", event_views.admin_logout, name="admin_logout"),
     path("admin/photos/", event_views.admin_photos, name="admin_photos"),
     path("admin/photos/api/<int:photo_id>/", event_views.api_photo_update, name="admin_photo_update"),
+    path("admin/inquiries/", event_views.admin_inquiries, name="admin_inquiries"),
     path("admin/billing/", event_views.admin_billing, name="admin_billing"),
     path("admin/billing/api/save/", event_views.api_billing_save, name="admin_billing_save"),
     path("admin/billing/api/<int:bill_id>/", event_views.api_billing_delete, name="admin_billing_delete"),
