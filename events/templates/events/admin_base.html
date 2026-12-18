@@ -5,18 +5,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Maligai Admin{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #f5f5f7;
+            --bg: #faf7f2;
+            --ivory: #faf7f2;
+            --sand: #f2ece1;
             --card: #ffffff;
-            --border: rgba(0, 0, 0, 0.08);
-            --text: #1d1d1f;
-            --muted: #6e6e73;
-            --red: #ff3b30;
-            --maroon: #7a0c0c;
-            --green: #2e9e49;
-            --radius: 14px;
-            --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+            --border: #e6dfd5;
+            --text: #1f1a17;
+            --muted: #5c534e;
+            --red: #5e1919;
+            --maroon: #5e1919;
+            --maroon-dark: #471111;
+            --gold: #a88442;
+            --green: #1f5c24;
+            --radius: 4px;
+            --font-serif: "Cormorant Garamond", Georgia, serif;
+            --font: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
 
         * { box-sizing: border-box; }
@@ -40,12 +48,12 @@
         .sidebar {
             width: 256px;
             flex-shrink: 0;
-            background: #ffffff;
+            background: var(--sand);
             border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 20px 14px;
+            padding: 22px 14px;
             position: sticky;
             top: 0;
             height: 100vh;
@@ -62,24 +70,24 @@
         }
 
         .sidebar-brand img {
-            height: 68px;
+            height: 62px;
             width: auto;
             display: block;
             margin-bottom: 8px;
         }
 
         .sidebar-brand span {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--muted);
-            letter-spacing: 0.04em;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gold);
+            letter-spacing: 0.16em;
             text-transform: uppercase;
         }
 
         .side-nav {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
         }
 
         .side-link {
@@ -89,20 +97,23 @@
             text-decoration: none;
             color: var(--muted);
             font-size: 14px;
-            font-weight: 600;
-            padding: 11px 14px;
-            border-radius: 12px;
-            transition: background 0.15s, color 0.15s;
+            font-weight: 500;
+            padding: 10px 14px;
+            border-radius: var(--radius);
+            border-left: 3px solid transparent;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
         }
 
         .side-link:hover {
-            background: var(--bg);
+            background: rgba(250, 247, 242, 0.7);
             color: var(--text);
         }
 
         .side-link.active {
-            background: rgba(255, 59, 48, 0.1);
-            color: var(--red);
+            background: var(--ivory);
+            color: var(--maroon);
+            border-left-color: var(--maroon);
+            font-weight: 600;
         }
 
         .side-footer {
@@ -143,10 +154,12 @@
         }
 
         .page-header h1 {
+            font-family: var(--font-serif);
             margin: 0 0 4px;
-            font-size: 26px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
+            font-size: 34px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            color: var(--text);
         }
 
         .page-header p {
@@ -164,35 +177,36 @@
             background: #ffffff;
             color: var(--text);
             font-family: inherit;
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 600;
+            letter-spacing: 0.03em;
             padding: 9px 16px;
-            border-radius: 10px;
+            border-radius: var(--radius);
             cursor: pointer;
             text-decoration: none;
             transition: background 0.15s, border-color 0.15s;
         }
 
-        .btn:hover { background: var(--bg); }
+        .btn:hover { background: var(--sand); }
 
         .btn-primary {
-            background: var(--red);
-            border-color: var(--red);
-            color: #ffffff;
+            background: var(--maroon);
+            border-color: var(--maroon);
+            color: #faf7f2;
         }
 
         .btn-primary:hover {
-            background: #e0352b;
-            border-color: #e0352b;
+            background: var(--maroon-dark);
+            border-color: var(--maroon-dark);
         }
 
         .btn-danger {
-            color: var(--red);
-            border-color: rgba(255, 59, 48, 0.25);
-            background: rgba(255, 59, 48, 0.06);
+            color: var(--maroon);
+            border-color: rgba(94, 25, 25, 0.25);
+            background: rgba(94, 25, 25, 0.06);
         }
 
-        .btn-danger:hover { background: rgba(255, 59, 48, 0.14); }
+        .btn-danger:hover { background: rgba(94, 25, 25, 0.12); }
 
         @media (max-width: 900px) {
             .layout { flex-direction: column; }

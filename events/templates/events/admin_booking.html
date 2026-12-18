@@ -54,9 +54,9 @@
         flex: 0 0 auto;
         min-width: 66px;
         padding: 10px 10px 8px;
-        border-radius: 12px;
+        border-radius: var(--radius);
         border: 1px solid var(--border);
-        background: #ffffff;
+        background: var(--ivory);
         text-align: center;
         cursor: pointer;
         transition: all 0.15s;
@@ -67,14 +67,14 @@
     }
 
     .date-pill:hover {
-        border-color: rgba(0, 0, 0, 0.22);
-        background: #fafafa;
+        border-color: var(--gold);
+        background: var(--sand);
     }
 
     .date-pill.active {
-        background: var(--red);
-        border-color: var(--red);
-        color: #ffffff;
+        background: var(--maroon);
+        border-color: var(--maroon);
+        color: #faf7f2;
     }
 
     .date-pill .dp-day {
@@ -129,8 +129,9 @@
     }
 
     .panel-title {
-        font-size: 16px;
-        font-weight: 700;
+        font-family: var(--font-serif);
+        font-size: 22px;
+        font-weight: 600;
         margin: 0 0 4px;
     }
 
@@ -149,9 +150,9 @@
     }
 
     .slot-card {
-        border: 1.5px solid #2e9e49;
-        background: rgba(46, 158, 73, 0.04);
-        border-radius: 12px;
+        border: 1px solid #2e7d32;
+        background: var(--ivory);
+        border-radius: var(--radius);
         padding: 14px;
         cursor: pointer;
         transition: all 0.15s;
@@ -159,22 +160,22 @@
     }
 
     .slot-card:hover {
-        background: rgba(46, 158, 73, 0.1);
+        background: rgba(46, 125, 50, 0.07);
     }
 
     .slot-card.selected {
-        box-shadow: 0 0 0 3px rgba(46, 158, 73, 0.22);
-        background: rgba(46, 158, 73, 0.12);
+        box-shadow: 0 0 0 2px rgba(94, 25, 25, 0.25);
+        background: var(--sand);
     }
 
     .slot-card.partial {
-        border-color: #ff9500;
-        background: rgba(255, 149, 0, 0.04);
+        border-color: var(--gold);
+        background: rgba(168, 132, 66, 0.06);
     }
 
     .slot-card.booked {
-        border-color: rgba(255, 59, 48, 0.45);
-        background: rgba(255, 59, 48, 0.05);
+        border-color: var(--maroon);
+        background: rgba(94, 25, 25, 0.04);
     }
 
     .hall-chips {
@@ -189,21 +190,21 @@
         align-items: center;
         gap: 5px;
         font-size: 11px;
-        font-weight: 700;
-        padding: 3px 9px;
-        border-radius: 999px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 2px;
         border: none;
         cursor: pointer;
     }
 
     .hall-chip.open-chip {
-        background: rgba(46, 158, 73, 0.14);
-        color: #1f7a34;
+        background: rgba(46, 125, 50, 0.12);
+        color: #1f5c24;
     }
 
     .hall-chip.booked-chip {
-        background: rgba(255, 59, 48, 0.14);
-        color: #c62828;
+        background: rgba(94, 25, 25, 0.12);
+        color: var(--maroon);
     }
 
     .slot-card.booked.selected {
@@ -272,8 +273,9 @@
         font-size: 14px;
         padding: 9px 11px;
         border: 1px solid var(--border);
-        border-radius: 10px;
-        background: #fafafa;
+        border-radius: var(--radius);
+        background: var(--ivory);
+        color: var(--text);
         outline: none;
     }
 
