@@ -5,68 +5,76 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Kannaiya Muthammal Thirumana Maligai{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #ffffff;
-            --ivory: #faf8f5;
-            --surface: #f5f5f7;
-            --border: rgba(0, 0, 0, 0.08);
-            --text: #1d1d1f;
-            --muted: #6e6e73;
-            --maroon: #7a0c0c;
-            --maroon-dark: #5c0707;
-            --gold: #c59b27;
-            --radius: 16px;
-            --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+            --ivory: #faf7f2;
+            --sand: #f2ece1;
+            --surface: #ffffff;
+            --hairline: #e6dfd5;
+            --border-nav: #e8e0d5;
+            --espresso: #1f1a17;
+            --stone: #5c534e;
+            --maroon: #5e1919;
+            --maroon-dark: #471111;
+            --gold: #a88442;
+            --radius: 4px;
+            --font-serif: "Cormorant Garamond", Georgia, serif;
+            --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
 
         * { box-sizing: border-box; }
-
         html { scroll-behavior: smooth; }
 
         body {
             margin: 0;
             padding: 0;
-            font-family: var(--font);
-            color: var(--text);
-            background: var(--bg);
+            font-family: var(--font-sans);
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--espresso);
+            background: var(--ivory);
             -webkit-font-smoothing: antialiased;
-            line-height: 1.6;
         }
 
         a { color: inherit; }
 
-        /* Navbar */
+        /* Slim 80px Editorial Navbar */
         .site-header {
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid var(--border);
+            height: 80px;
+            background: rgba(250, 247, 242, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-nav);
+            display: flex;
+            align-items: center;
         }
 
         .nav-inner {
-            max-width: 1180px;
+            width: 100%;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 4px 24px;
+            padding: 0 28px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 20px;
+            gap: 24px;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
             text-decoration: none;
             flex-shrink: 0;
         }
 
         .brand img {
-            height: 112px;
+            height: 54px;
             width: auto;
             display: block;
             object-fit: contain;
@@ -75,7 +83,7 @@
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 26px;
             list-style: none;
             margin: 0;
             padding: 0;
@@ -83,81 +91,98 @@
 
         .nav-links a {
             text-decoration: none;
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 500;
-            color: var(--muted);
-            padding: 8px 13px;
-            border-radius: 999px;
-            transition: background 0.15s, color 0.15s;
+            letter-spacing: 0.04em;
+            color: var(--stone);
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.18s ease, border-color 0.18s ease;
         }
 
         .nav-links a:hover,
         .nav-links a.active {
-            color: var(--maroon);
-            background: rgba(122, 12, 12, 0.06);
+            color: var(--espresso);
+            border-bottom-color: var(--maroon);
         }
 
-        .nav-cta {
-            background: var(--maroon) !important;
-            color: #ffffff !important;
-            font-weight: 600 !important;
+        .nav-links a.nav-cta {
+            background: var(--maroon);
+            color: #faf7f2;
+            padding: 9px 18px;
+            border-radius: var(--radius);
+            border-bottom: none;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            font-size: 13px;
         }
 
-        .nav-cta:hover {
-            background: var(--maroon-dark) !important;
+        .nav-links a.nav-cta:hover {
+            background: var(--maroon-dark);
+            color: #ffffff;
         }
 
         .menu-toggle {
             display: none;
-            border: 1px solid var(--border);
-            background: #fff;
-            border-radius: 10px;
-            padding: 8px 12px;
+            border: 1px solid var(--hairline);
+            background: var(--ivory);
+            color: var(--espresso);
+            border-radius: var(--radius);
+            padding: 7px 12px;
             font-size: 16px;
             cursor: pointer;
         }
 
-        /* Layout Helpers */
+        /* Layout & Typography */
         .container {
-            max-width: 1180px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 0 24px;
+            padding: 0 28px;
         }
 
         .section {
-            padding: 72px 0;
+            padding: 96px 0;
         }
 
-        .section-ivory {
-            background: var(--ivory);
+        .section-sand {
+            background: var(--sand);
+            border-top: 1px solid var(--hairline);
+            border-bottom: 1px solid var(--hairline);
         }
 
         .section-header {
+            max-width: 640px;
+            margin-bottom: 52px;
+        }
+
+        .section-header.centered {
+            margin-left: auto;
+            margin-right: auto;
             text-align: center;
-            max-width: 680px;
-            margin: 0 auto 44px;
         }
 
         .eyebrow {
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.1em;
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 0.18em;
             text-transform: uppercase;
-            color: var(--maroon);
-            margin-bottom: 8px;
+            color: var(--gold);
+            margin-bottom: 12px;
         }
 
         .section-title {
-            font-size: clamp(26px, 3.4vw, 38px);
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin: 0 0 12px;
-            color: var(--text);
+            font-family: var(--font-serif);
+            font-size: clamp(32px, 4vw, 46px);
+            font-weight: 600;
+            line-height: 1.15;
+            letter-spacing: -0.015em;
+            margin: 0 0 14px;
+            color: var(--espresso);
         }
 
         .section-sub {
-            font-size: 16px;
-            color: var(--muted);
+            font-size: 15.5px;
+            color: var(--stone);
             margin: 0;
         }
 
@@ -167,101 +192,114 @@
             justify-content: center;
             gap: 8px;
             text-decoration: none;
-            font-family: inherit;
-            font-size: 14px;
+            font-family: var(--font-sans);
+            font-size: 13.5px;
             font-weight: 600;
-            padding: 12px 24px;
-            border-radius: 999px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 13px 26px;
+            border-radius: var(--radius);
             border: 1px solid transparent;
             cursor: pointer;
-            transition: transform 0.15s, background 0.15s, border-color 0.15s;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
         }
-
-        .btn:hover { transform: translateY(-1px); }
 
         .btn-maroon {
             background: var(--maroon);
-            color: #ffffff;
+            color: #faf7f2;
         }
 
         .btn-maroon:hover { background: var(--maroon-dark); }
 
         .btn-outline-light {
-            background: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.45);
-            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.08);
+            color: #faf7f2;
+            border-color: rgba(250, 247, 242, 0.55);
         }
 
         .btn-outline-light:hover {
-            background: rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.18);
+            border-color: #faf7f2;
         }
 
         .btn-outline {
-            background: #ffffff;
-            color: var(--text);
-            border-color: var(--border);
+            background: transparent;
+            color: var(--espresso);
+            border-color: var(--hairline);
         }
 
-        .btn-outline:hover { background: var(--surface); }
+        .btn-outline:hover {
+            border-color: var(--maroon);
+            color: var(--maroon);
+        }
 
-        /* Page Banner for Inner Pages */
+        /* Editorial Page Banner for Inner Pages */
         .page-banner {
-            background: linear-gradient(135deg, #5c0707 0%, #8a1515 100%);
-            color: #ffffff;
-            padding: 64px 24px;
+            background: var(--sand);
+            border-bottom: 1px solid var(--hairline);
+            padding: 72px 28px;
             text-align: center;
         }
 
+        .page-banner .eyebrow {
+            margin-bottom: 10px;
+        }
+
         .page-banner h1 {
-            margin: 0 0 10px;
-            font-size: clamp(28px, 4vw, 42px);
-            letter-spacing: -0.02em;
+            font-family: var(--font-serif);
+            margin: 0 0 12px;
+            font-size: clamp(34px, 4.5vw, 50px);
+            font-weight: 600;
+            line-height: 1.12;
+            letter-spacing: -0.015em;
+            color: var(--espresso);
         }
 
         .page-banner p {
             margin: 0 auto;
-            max-width: 600px;
-            color: rgba(255, 255, 255, 0.84);
-            font-size: 16px;
+            max-width: 580px;
+            color: var(--stone);
+            font-size: 15.5px;
         }
 
         /* Footer */
         .site-footer {
-            background: #181617;
-            color: rgba(255, 255, 255, 0.78);
-            padding: 52px 24px 32px;
+            background: #1b1614;
+            color: rgba(250, 247, 242, 0.76);
+            padding: 64px 28px 36px;
         }
 
         .footer-grid {
-            max-width: 1180px;
+            max-width: 1200px;
             margin: 0 auto;
             display: grid;
             grid-template-columns: 1.5fr 1fr 1fr;
-            gap: 36px;
-            padding-bottom: 32px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            gap: 44px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid rgba(250, 247, 242, 0.12);
         }
 
         .footer-logo-wrap {
-            background: #ffffff;
+            background: #faf7f2;
             display: inline-block;
             padding: 8px 14px;
-            border-radius: 12px;
-            margin-bottom: 14px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
         }
 
         .footer-logo-wrap img {
-            height: 105px;
+            height: 60px;
             width: auto;
             display: block;
         }
 
         .footer-heading {
-            color: #ffffff;
-            font-size: 14px;
+            color: var(--gold);
+            font-size: 11.5px;
             font-weight: 600;
-            margin: 0 0 12px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin: 0 0 14px;
         }
 
         .footer-links {
@@ -270,46 +308,47 @@
             margin: 0;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
             font-size: 14px;
         }
 
         .footer-links a {
             text-decoration: none;
-            color: rgba(255, 255, 255, 0.72);
+            color: rgba(250, 247, 242, 0.72);
+            transition: color 0.15s;
         }
 
-        .footer-links a:hover { color: #ffffff; }
+        .footer-links a:hover { color: #faf7f2; }
 
         .footer-bottom {
-            max-width: 1180px;
+            max-width: 1200px;
             margin: 24px auto 0;
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 12px;
-            font-size: 13px;
-            color: rgba(255, 255, 255, 0.52);
+            font-size: 12.5px;
+            color: rgba(250, 247, 242, 0.48);
         }
 
         @media (max-width: 900px) {
-            .brand img { height: 80px; }
             .menu-toggle { display: inline-flex; }
             .nav-links {
                 display: none;
                 position: absolute;
-                top: 100%;
+                top: 80px;
                 left: 0;
                 right: 0;
-                background: #ffffff;
+                background: var(--ivory);
                 flex-direction: column;
-                align-items: stretch;
-                padding: 12px 20px 20px;
-                border-bottom: 1px solid var(--border);
-                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+                align-items: flex-start;
+                gap: 12px;
+                padding: 18px 28px 24px;
+                border-bottom: 1px solid var(--hairline);
             }
             .nav-links.open { display: flex; }
             .footer-grid { grid-template-columns: 1fr; }
+            .section { padding: 68px 0; }
         }
     </style>
     {% block extra_css %}{% endblock %}
@@ -319,7 +358,7 @@
 <header class="site-header" id="siteHeader">
     <div class="nav-inner">
         <a class="brand" href="{% url 'home' %}">
-            <img src="{% static 'events/images/logo.png' %}" alt="Kannaiya Muthammal Thirumana Maligai Logo">
+            <img src="{% static 'events/images/logo.png' %}" alt="Kannaiya Muthammal Thirumana Maligai">
         </a>
 
         <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
@@ -343,31 +382,31 @@
             <div class="footer-logo-wrap">
                 <img src="{% static 'events/images/logo.png' %}" alt="Kannaiya Muthammal Thirumana Maligai">
             </div>
-            <p style="margin: 0; font-size: 14px; max-width: 340px;">
-                A welcoming, traditional &amp; spacious wedding mandapam crafted for memorable weddings, receptions, and family celebrations.
+            <p style="margin: 0; font-size: 14px; max-width: 340px; line-height: 1.7;">
+                A traditional South Indian wedding mandapam dedicated to dignified hospitality, auspicious ceremonies, and timeless family celebrations.
             </p>
         </div>
         <div>
-            <h4 class="footer-heading">Explore</h4>
+            <h4 class="footer-heading">The Venue</h4>
             <ul class="footer-links">
                 <li><a href="{% url 'home' %}">Home</a></li>
-                <li><a href="{% url 'halls' %}">Halls &amp; Facilities</a></li>
-                <li><a href="{% url 'gallery' %}">Photo Gallery</a></li>
+                <li><a href="{% url 'halls' %}">Main Hall &amp; Side Hall</a></li>
+                <li><a href="{% url 'gallery' %}">Gallery</a></li>
                 <li><a href="{% url 'availability' %}">Check Availability</a></li>
             </ul>
         </div>
         <div>
-            <h4 class="footer-heading">Venue</h4>
+            <h4 class="footer-heading">Hospitality</h4>
             <ul class="footer-links">
                 <li><a href="{% url 'about' %}">About Us</a></li>
-                <li><a href="{% url 'contact' %}">Contact &amp; Booking</a></li>
-                <li><a href="{% url 'admin_calendar' %}">Admin Calendar</a></li>
+                <li><a href="{% url 'contact' %}">Contact &amp; Inquiries</a></li>
+                <li><a href="{% url 'admin_dashboard' %}">Admin Portal</a></li>
             </ul>
         </div>
     </div>
     <div class="footer-bottom">
         <span>&copy; {% now "Y" %} Kannaiya Muthammal Thirumana Maligai. All rights reserved.</span>
-        <span>Weddings &bull; Receptions &bull; Celebrations</span>
+        <span>Muhurtham &middot; Reception &middot; Family Celebrations</span>
     </div>
 </footer>
 

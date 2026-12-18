@@ -1,23 +1,20 @@
 {% extends "events/base.html" %}
 {% load static %}
 
-{% block title %}Kannaiya Muthammal Thirumana Maligai — Wedding &amp; Event Hall{% endblock %}
+{% block title %}Kannaiya Muthammal Thirumana Maligai — Heritage Wedding Venue{% endblock %}
 
 {% block extra_css %}
 <style>
-    /* Parallax Hero starting from very top */
+    /* Editorial Parallax Hero */
     .hero {
         position: relative;
-        height: 100vh;
-        min-height: 560px;
-        max-height: 860px;
+        min-height: 85vh;
         overflow: hidden;
         display: flex;
-        align-items: flex-end;
-        justify-content: center;
-        text-align: center;
-        color: #ffffff;
-        padding-bottom: 52px;
+        flex-direction: column;
+        justify-content: space-between;
+        color: #faf7f2;
+        padding-top: 88px;
     }
 
     .hero-bg {
@@ -35,93 +32,167 @@
         inset: 0;
         background: linear-gradient(
             180deg,
-            rgba(0, 0, 0, 0.14) 0%,
-            rgba(0, 0, 0, 0) 28%,
-            rgba(0, 0, 0, 0) 68%,
-            rgba(0, 0, 0, 0.34) 100%
+            rgba(15, 10, 8, 0.65) 0%,
+            rgba(15, 10, 8, 0.40) 48%,
+            rgba(15, 10, 8, 0.78) 100%
         );
     }
 
-    .hero-content {
+    .hero-center {
         position: relative;
         z-index: 2;
-        max-width: 780px;
-        padding: 0 24px;
+        max-width: 820px;
+        margin: auto;
+        padding: 40px 28px 56px;
+        text-align: center;
+    }
+
+    .hero-kicker {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #e2c88f;
+        margin-bottom: 16px;
     }
 
     .hero h1 {
-        font-size: clamp(28px, 4.2vw, 46px);
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        line-height: 1.15;
-        margin: 0 0 18px;
-        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+        font-family: var(--font-serif);
+        font-size: clamp(38px, 5.4vw, 64px);
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        line-height: 1.08;
+        margin: 0 0 28px;
+        color: #faf7f2;
+        text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
     }
 
     .hero-actions {
         display: flex;
         justify-content: center;
+        flex-wrap: wrap;
+        gap: 14px;
     }
 
-    /* Feature Cards */
-    .cards-3 {
+    /* Bottom Venue Specs Strip */
+    .hero-specs {
+        position: relative;
+        z-index: 2;
+        border-top: 1px solid rgba(250, 247, 242, 0.18);
+        background: rgba(18, 13, 11, 0.55);
+        backdrop-filter: blur(8px);
+    }
+
+    .specs-grid {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .spec-item {
+        padding: 18px 24px;
+        border-right: 1px solid rgba(250, 247, 242, 0.14);
+    }
+
+    .spec-item:last-child { border-right: none; }
+
+    .spec-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #d6b676;
+        margin-bottom: 3px;
+    }
+
+    .spec-value {
+        font-size: 14px;
+        font-weight: 500;
+        color: #faf7f2;
+    }
+
+    /* 3-Column Architectural Grid */
+    .arch-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
+        border-top: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--hairline);
     }
 
-    .feature-card {
-        background: #ffffff;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 28px;
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.03);
-        transition: transform 0.2s, box-shadow 0.2s;
+    .arch-cell {
+        padding: 40px 34px;
+        border-right: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
     }
 
-    .feature-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
-    }
+    .arch-cell:last-child { border-right: none; }
 
-    .feature-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background: rgba(122, 12, 12, 0.08);
-        color: var(--maroon);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        margin-bottom: 16px;
-    }
-
-    .feature-card h3 {
-        margin: 0 0 8px;
-        font-size: 18px;
+    .arch-index {
+        font-family: var(--font-serif);
+        font-size: 28px;
         font-weight: 600;
+        color: var(--gold);
+        line-height: 1;
+        margin-bottom: 6px;
     }
 
-    .feature-card p {
+    .arch-cell h3 {
+        font-family: var(--font-serif);
+        font-size: 24px;
+        font-weight: 600;
+        margin: 0;
+        color: var(--espresso);
+    }
+
+    .arch-cell p {
         margin: 0;
         font-size: 14.5px;
-        color: var(--muted);
+        color: var(--stone);
     }
 
-    /* Recent Gallery Strip */
+    /* Editorial Split */
+    .editorial-split {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 56px;
+        align-items: center;
+    }
+
+    .editorial-img {
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--sand);
+    }
+
+    .editorial-img img {
+        width: 100%;
+        display: block;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .editorial-img:hover img {
+        transform: scale(1.03);
+    }
+
+    /* Gallery Strip */
     .gallery-strip {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
+        gap: 20px;
     }
 
     .gallery-strip-item {
         aspect-ratio: 4 / 3;
-        border-radius: 14px;
+        border-radius: var(--radius);
         overflow: hidden;
-        border: 1px solid var(--border);
-        background: var(--surface);
+        border: 1px solid var(--hairline);
+        background: var(--ivory);
     }
 
     .gallery-strip-item img {
@@ -129,13 +200,24 @@
         height: 100%;
         object-fit: cover;
         display: block;
-        transition: transform 0.35s ease;
+        transition: transform 0.45s ease;
     }
 
-    .gallery-strip-item:hover img { transform: scale(1.04); }
+    .gallery-strip-item:hover img { transform: scale(1.03); }
 
-    @media (max-width: 900px) {
-        .cards-3, .gallery-strip { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+        .specs-grid { grid-template-columns: repeat(2, 1fr); }
+        .spec-item:nth-child(2n) { border-right: none; }
+        .spec-item { border-bottom: 1px solid rgba(250, 247, 242, 0.14); }
+        .arch-grid { grid-template-columns: 1fr; }
+        .arch-cell { border-right: none; border-bottom: 1px solid var(--hairline); }
+        .arch-cell:last-child { border-bottom: none; }
+        .editorial-split, .gallery-strip { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+        .specs-grid { grid-template-columns: 1fr; }
+        .spec-item { border-right: none; }
     }
 </style>
 {% endblock %}
@@ -144,71 +226,116 @@
 <section class="hero" id="hero">
     <div class="hero-bg" id="heroBg"></div>
     <div class="hero-overlay"></div>
-    <div class="hero-content">
-        <h1>Kannaiya Muthammal Thirumana Maligai</h1>
+
+    <div class="hero-center">
+        <div class="hero-kicker">கன்னையா முத்தம்மாள் திருமண மாளிகை</div>
+        <h1>Kannaiya Muthammal<br>Thirumana Maligai</h1>
         <div class="hero-actions">
             <a href="{% url 'availability' %}" class="btn btn-maroon">Check Availability</a>
+            <a href="{% url 'halls' %}" class="btn btn-outline-light">Explore the Halls</a>
+        </div>
+    </div>
+
+    <div class="hero-specs">
+        <div class="specs-grid">
+            <div class="spec-item">
+                <div class="spec-label">Event Spaces</div>
+                <div class="spec-value">Main Hall &amp; Side Hall</div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-label">Dining</div>
+                <div class="spec-value">Dedicated Dining &amp; Kitchen</div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-label">Suites</div>
+                <div class="spec-value">Private Bridal &amp; Groom Rooms</div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-label">Convenience</div>
+                <div class="spec-value">Power Backup &amp; Road Access</div>
+            </div>
         </div>
     </div>
 </section>
 
 <section class="section">
     <div class="container">
-        <div class="section-header">
-            <div class="eyebrow">Why Choose Us</div>
-            <h2 class="section-title">Thoughtfully Built for Every Celebration</h2>
-            <p class="section-sub">From spacious seating and traditional dining to effortless date checking and dedicated hospitality.</p>
+        <div class="section-header centered">
+            <div class="eyebrow">The Venue</div>
+            <h2 class="section-title">A Heritage Setting for Sacred Beginnings</h2>
+            <p class="section-sub">Designed with quiet dignity for traditional South Indian muhurthams, receptions, and family milestones.</p>
         </div>
 
-        <div class="cards-3">
-            <div class="feature-card">
-                <div class="feature-icon">&#127963;</div>
-                <h3>Spacious Marriage Hall</h3>
-                <p>Well-ventilated main mandapam with generous stage visibility and comfortable seating for all your guests.</p>
+        <div class="arch-grid">
+            <div class="arch-cell">
+                <div class="arch-index">01</div>
+                <h3>Main Hall &amp; Side Hall</h3>
+                <p>Host grand weddings in our primary mandapam or intimate betrothals and family ceremonies in the independent Side Hall.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon">&#127869;</div>
-                <h3>Traditional Dining Hall</h3>
-                <p>Clean, dedicated dining and kitchen facilities arranged for seamless banana-leaf feasts and buffet service.</p>
+            <div class="arch-cell">
+                <div class="arch-index">02</div>
+                <h3>Traditional Dining</h3>
+                <p>A dedicated dining hall and catering kitchen arranged for effortless banana-leaf feasts and warm hospitality.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon">&#128197;</div>
-                <h3>Live Date Availability</h3>
-                <p>Check open muhurtham and reception dates online anytime and send your booking inquiry in seconds.</p>
+            <div class="arch-cell">
+                <div class="arch-index">03</div>
+                <h3>Direct Reservations</h3>
+                <p>Verify open dates for either hall online and coordinate your auspicious timing directly by call or WhatsApp.</p>
             </div>
         </div>
     </div>
 </section>
 
-<section class="section section-ivory">
+<section class="section section-sand">
     <div class="container">
-        <div class="section-header">
+        <div class="editorial-split">
+            <div class="editorial-img">
+                <img src="{% static 'events/images/hero-hall.jpg' %}" alt="Kannaiya Muthammal Thirumana Maligai Exterior">
+            </div>
+            <div>
+                <div class="eyebrow">Two Halls Under One Roof</div>
+                <h2 class="section-title">Spacious, Welcoming &amp; Grounded in Tradition</h2>
+                <p style="color:var(--stone);margin:0 0 24px;">
+                    From early-morning muhurtham rituals to evening receptions, every space inside Kannaiya Muthammal Thirumana Maligai is maintained for comfort, clarity, and seamless family gatherings.
+                </p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <a href="{% url 'halls' %}" class="btn btn-maroon">View Hall Details</a>
+                    <a href="{% url 'contact' %}" class="btn btn-outline">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header centered">
             <div class="eyebrow">Moments &amp; Spaces</div>
             <h2 class="section-title">Inside the Maligai</h2>
-            <p class="section-sub">Browse recent celebrations and venue highlights.</p>
+            <p class="section-sub">A glimpse of celebrations and spaces across our mandapam.</p>
         </div>
 
         <div class="gallery-strip">
             {% if recent_photos %}
                 {% for photo in recent_photos|slice:":3" %}
                 <div class="gallery-strip-item">
-                    <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:photo.event.title }}">
+                    <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Celebration Moment' }}">
                 </div>
                 {% endfor %}
             {% else %}
                 <div class="gallery-strip-item">
+                    <img src="{% static 'events/images/hero-stage.jpg' %}" alt="Main Mandapam Stage">
+                </div>
+                <div class="gallery-strip-item">
                     <img src="{% static 'events/images/hero-hall.jpg' %}" alt="Kannaiya Muthammal Thirumana Maligai Exterior">
                 </div>
-                <div class="gallery-strip-item" style="display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted);font-size:14px;">
-                    Event photos uploaded by the admin will appear here automatically.
-                </div>
-                <div class="gallery-strip-item" style="display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted);font-size:14px;">
-                    Visit the Gallery or Availability page to explore more.
+                <div class="gallery-strip-item" style="display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;color:var(--stone);font-size:14px;background:var(--sand);">
+                    Celebration photographs added by the venue team appear here automatically.
                 </div>
             {% endif %}
         </div>
 
-        <div style="text-align:center; margin-top: 32px;">
+        <div style="text-align:center; margin-top: 36px;">
             <a href="{% url 'gallery' %}" class="btn btn-outline">View Full Gallery &rarr;</a>
         </div>
     </div>
@@ -227,7 +354,7 @@
         const scrollY = window.scrollY || window.pageYOffset;
         const heroHeight = hero.offsetHeight;
         if (scrollY <= heroHeight + 120) {
-            const offset = scrollY * 0.28;
+            const offset = scrollY * 0.24;
             heroBg.style.transform = `translate3d(0, ${offset}px, 0) scale(1.04)`;
         }
         ticking = false;

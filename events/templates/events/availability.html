@@ -5,7 +5,7 @@
 {% block extra_css %}
 <style>
     .checker-wrap {
-        max-width: 760px;
+        max-width: 780px;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
@@ -13,11 +13,10 @@
     }
 
     .card {
-        background: #ffffff;
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 28px;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius);
+        padding: 32px;
     }
 
     .date-form {
@@ -36,95 +35,82 @@
     }
 
     .field label {
-        font-size: 13px;
+        font-size: 11.5px;
         font-weight: 600;
-        color: var(--text);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--stone);
     }
 
-    .field input, .field textarea {
-        font-family: inherit;
+    .field input {
+        font-family: var(--font-sans);
         font-size: 15px;
         padding: 11px 14px;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: #fafafa;
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius);
+        background: var(--ivory);
+        color: var(--espresso);
         outline: none;
     }
 
-    .field input:focus, .field textarea:focus {
+    .field input:focus {
         border-color: var(--maroon);
-        background: #ffffff;
+        background: var(--surface);
     }
 
     .result-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 14px;
-        margin-top: 16px;
+        gap: 18px;
+        margin-top: 20px;
     }
 
     .hall-box {
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 18px;
-        background: #fbfbfd;
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius);
+        padding: 20px;
+        background: var(--ivory);
     }
 
     .hall-box h3 {
-        margin: 0 0 12px;
-        font-size: 17px;
-        font-weight: 700;
+        font-family: var(--font-serif);
+        margin: 0 0 14px;
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--espresso);
     }
 
     .slot-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 8px 0;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        padding: 10px 0;
+        border-bottom: 1px solid var(--hairline);
         font-size: 13.5px;
     }
 
     .slot-row:last-child { border-bottom: none; }
 
-    .pill {
-        font-size: 11.5px;
-        font-weight: 700;
-        padding: 3px 10px;
-        border-radius: 999px;
+    .status-tag {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 2px;
     }
 
-    .pill-open {
-        background: rgba(52, 199, 89, 0.14);
-        color: #1e7e34;
+    .tag-open {
+        background: rgba(46, 125, 50, 0.12);
+        color: #1f5c24;
     }
 
-    .pill-booked {
-        background: rgba(255, 59, 48, 0.12);
-        color: #c62828;
+    .tag-booked {
+        background: rgba(94, 25, 25, 0.1);
+        color: var(--maroon);
     }
 
     .hidden { display: none; }
-
-    .alert-success {
-        background: rgba(52, 199, 89, 0.12);
-        color: #1e7e34;
-        padding: 12px 16px;
-        border-radius: 10px;
-        font-size: 14px;
-        font-weight: 500;
-        margin-bottom: 16px;
-    }
-
-    .alert-error {
-        background: rgba(255, 59, 48, 0.1);
-        color: #c62828;
-        padding: 12px 16px;
-        border-radius: 10px;
-        font-size: 14px;
-        font-weight: 500;
-        margin-bottom: 16px;
-    }
 
     @media (max-width: 680px) {
         .result-grid { grid-template-columns: 1fr; }
@@ -134,6 +120,7 @@
 
 {% block content %}
 <div class="page-banner">
+    <div class="eyebrow">Dates &amp; Sessions</div>
     <h1>Check Availability</h1>
     <p>Enter your preferred event date to check Main Hall and Side Hall availability instantly.</p>
 </div>
@@ -141,54 +128,43 @@
 <section class="section">
     <div class="container">
         <div class="checker-wrap">
-            {% if submitted %}
-            <div class="alert-success">
-                Thank you! Your booking inquiry has been sent. Our team will contact you shortly.
-            </div>
-            {% endif %}
-
-            {% if error %}
-            <div class="alert-error">{{ error }}</div>
-            {% endif %}
-
-            <!-- Step 1: Date Input -->
             <div class="card">
-                <h2 style="margin:0 0 6px;font-size:20px;">Select Your Event Date</h2>
-                <p style="margin:0 0 18px;font-size:14px;color:var(--muted);">We have 2 halls available for Morning, Evening, or Full Day celebrations.</p>
+                <div class="eyebrow">Step 01</div>
+                <h2 class="section-title" style="font-size:28px;margin-bottom:6px;">Select Your Event Date</h2>
+                <p style="margin:0 0 20px;font-size:14.5px;color:var(--stone);">Both our Main Hall and Side Hall offer Morning, Evening, and Full Day sessions.</p>
 
                 <form class="date-form" id="checkForm">
                     <div class="field">
                         <label for="checkDateInput">Event Date</label>
                         <input type="date" id="checkDateInput" value="{{ checked_date }}" required>
                     </div>
-                    <button type="submit" class="btn btn-maroon" style="height:45px;">Check Availability</button>
+                    <button type="submit" class="btn btn-maroon" style="height:46px;">Check Availability</button>
                 </form>
             </div>
 
-            <!-- Step 2: Availability Result (hidden until checked) -->
             <div class="card hidden" id="resultCard">
-                <h2 style="margin:0 0 4px;font-size:20px;" id="resultHeading">Availability</h2>
-                <p style="margin:0;font-size:14px;color:var(--muted);" id="resultSub"></p>
-
+                <div class="eyebrow">Session Status</div>
+                <h2 class="section-title" style="font-size:28px;margin-bottom:4px;" id="resultHeading">Availability</h2>
+                <p style="margin:0;font-size:14.5px;color:var(--stone);" id="resultSub"></p>
                 <div class="result-grid" id="resultGrid"></div>
             </div>
 
-            <!-- Step 3: Reserve via WhatsApp or Call (shown below after checking availability) -->
             <div class="card hidden" id="contactCard">
-                <h2 style="margin:0 0 6px;font-size:20px;">Reserve via WhatsApp or Call</h2>
-                <p style="margin:0 0 18px;font-size:14px;color:var(--muted);" id="contactSub">
+                <div class="eyebrow">Direct Reservation</div>
+                <h2 class="section-title" style="font-size:28px;margin-bottom:6px;">Reserve via WhatsApp or Call</h2>
+                <p style="margin:0 0 20px;font-size:14.5px;color:var(--stone);" id="contactSub">
                     Bookings are confirmed directly via WhatsApp or phone call.
                 </p>
 
-                <div style="display:flex;gap:12px;flex-wrap:wrap;">
-                    <a href="https://wa.me/919876543210" target="_blank" rel="noopener" id="whatsappBtn" class="btn" style="background:#25D366;color:#ffffff;flex:1;min-width:200px;">
-                        &#128172; Message on WhatsApp
+                <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                    <a href="https://wa.me/919876543210" target="_blank" rel="noopener" id="whatsappBtn" class="btn" style="background:#1f5c24;color:#faf7f2;flex:1;min-width:220px;">
+                        Message on WhatsApp
                     </a>
-                    <a href="tel:+919876543210" id="callBtn" class="btn btn-maroon" style="flex:1;min-width:200px;">
-                        &#128222; Call +91 98765 43210
+                    <a href="tel:+919876543210" id="callBtn" class="btn btn-maroon" style="flex:1;min-width:220px;">
+                        Call +91 98765 43210
                     </a>
                 </div>
-                <p style="margin:14px 0 0;font-size:13px;color:var(--muted);">
+                <p style="margin:16px 0 0;font-size:13px;color:var(--stone);">
                     Visiting Hours: Daily 9:00 AM &ndash; 8:00 PM
                 </p>
             </div>
@@ -201,6 +177,7 @@
 <script>
 (() => {
     const API_URL = "{% url 'api_public_availability' %}";
+    const PHONE_WA = "919876543210";
     const checkForm = document.getElementById("checkForm");
     const checkDateInput = document.getElementById("checkDateInput");
     const resultCard = document.getElementById("resultCard");
@@ -208,7 +185,6 @@
     const resultSub = document.getElementById("resultSub");
     const resultGrid = document.getElementById("resultGrid");
     const contactCard = document.getElementById("contactCard");
-    const PHONE_WA = "919876543210";
     const whatsappBtn = document.getElementById("whatsappBtn");
     const contactSub = document.getElementById("contactSub");
 
@@ -220,9 +196,9 @@
 
     function isSlotBooked(hallBookings, slot) {
         return hallBookings.some(b => {
-            if (!b.start_time) return true; // all-day booking
-            if (b.start_time === "06:00" && b.end_time === "23:00") return true; // full day blocks all
-            if (slot.start === "06:00" && slot.end === "23:00") return true; // any booking blocks full day
+            if (!b.start_time) return true;
+            if (b.start_time === "06:00" && b.end_time === "23:00") return true;
+            if (slot.start === "06:00" && slot.end === "23:00") return true;
             return b.start_time === slot.start && b.end_time === slot.end;
         });
     }
@@ -241,8 +217,8 @@
 
         resultHeading.textContent = humanDate;
         resultSub.textContent = bookings.length
-            ? "Here is the current session availability for both halls:"
-            : "Both Main Hall and Side Hall are completely available on this date!";
+            ? "Current session availability across both halls:"
+            : "Both Main Hall and Side Hall are open on this date.";
 
         resultGrid.innerHTML = "";
         [
@@ -260,7 +236,7 @@
                 row.className = "slot-row";
                 row.innerHTML = `
                     <span>${slot.name}</span>
-                    <span class="pill ${booked ? "pill-booked" : "pill-open"}">${booked ? "Booked" : "Available"}</span>
+                    <span class="status-tag ${booked ? "tag-booked" : "tag-open"}">${booked ? "Booked" : "Available"}</span>
                 `;
                 box.appendChild(row);
             });
@@ -271,6 +247,7 @@
         const msg = encodeURIComponent(`Hello, I would like to inquire about booking Kannaiya Muthammal Thirumana Maligai on ${humanDate}.`);
         whatsappBtn.href = `https://wa.me/${PHONE_WA}?text=${msg}`;
         contactSub.textContent = `Ready to reserve for ${humanDate}? Reach out directly via WhatsApp or phone call.`;
+
         resultCard.classList.remove("hidden");
         contactCard.classList.remove("hidden");
         resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });

@@ -8,15 +8,15 @@
     .about-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 40px;
+        gap: 52px;
         align-items: center;
     }
 
     .about-img {
-        border-radius: 18px;
+        border-radius: var(--radius);
         overflow: hidden;
-        border: 1px solid var(--border);
-        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--hairline);
+        background: var(--sand);
     }
 
     .about-img img {
@@ -25,9 +25,9 @@
     }
 
     .about-logo {
-        max-width: 440px;
+        max-width: 300px;
         width: 100%;
-        margin-bottom: 18px;
+        margin-bottom: 22px;
         display: block;
     }
 
@@ -39,8 +39,9 @@
 
 {% block content %}
 <div class="page-banner">
+    <div class="eyebrow">Our Heritage</div>
     <h1>About Us</h1>
-    <p>A cherished venue bringing families together in warmth, tradition, and hospitality.</p>
+    <p>A cherished mandapam bringing families together in warmth, tradition, and hospitality.</p>
 </div>
 
 <section class="section">
@@ -48,16 +49,17 @@
         <div class="about-grid">
             <div>
                 <img class="about-logo" src="{% static 'events/images/logo.png' %}" alt="Kannaiya Muthammal Thirumana Maligai Logo">
-                <h2 class="section-title" style="font-size:30px;">Tradition Meets Comfort</h2>
-                <p style="color:var(--muted);font-size:15.5px;">
-                    <strong>Kannaiya Muthammal Thirumana Maligai</strong> is dedicated to hosting auspicious weddings, receptions, betrothals, and family milestones in a clean, spacious, and welcoming setting.
+                <div class="eyebrow">Tradition &amp; Hospitality</div>
+                <h2 class="section-title" style="font-size:34px;">Rooted in Family Celebrations</h2>
+                <p style="color:var(--stone);font-size:15.5px;">
+                    <strong>Kannaiya Muthammal Thirumana Maligai</strong> is dedicated to hosting auspicious weddings, receptions, betrothals, and family milestones in a clean, spacious, and dignified setting.
                 </p>
-                <p style="color:var(--muted);font-size:15.5px;">
-                    We focus on thoughtful essentials—clear stage visibility, comfortable guest seating, hygienic dining and kitchen facilities, and attentive support—so families can focus on celebrating together.
+                <p style="color:var(--stone);font-size:15.5px;">
+                    With both a grand Main Hall and an independent Side Hall, clear stage sightlines, hygienic dining and kitchen facilities, and attentive on-site support, families can focus entirely on celebrating together.
                 </p>
-                <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
-                    <a href="{% url 'halls' %}" class="btn btn-maroon">Explore Halls</a>
-                    <a href="{% url 'contact' %}" class="btn btn-outline">Get in Touch</a>
+                <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;">
+                    <a href="{% url 'halls' %}" class="btn btn-maroon">Explore the Halls</a>
+                    <a href="{% url 'contact' %}" class="btn btn-outline">Contact Us</a>
                 </div>
             </div>
             <div class="about-img">

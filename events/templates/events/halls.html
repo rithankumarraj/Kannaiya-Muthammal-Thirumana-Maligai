@@ -7,73 +7,71 @@
 <style>
     .venue-showcase {
         display: grid;
-        grid-template-columns: 1.15fr 1fr;
-        gap: 32px;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 44px;
         align-items: center;
-        background: var(--ivory);
-        border: 1px solid var(--border);
-        border-radius: 18px;
+        background: var(--sand);
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius);
         overflow: hidden;
-        margin-bottom: 40px;
+        margin-bottom: 56px;
     }
 
     .venue-showcase img {
         width: 100%;
         height: 100%;
-        min-height: 280px;
+        min-height: 300px;
         object-fit: cover;
         display: block;
     }
 
     .venue-showcase-body {
-        padding: 32px;
+        padding: 36px;
     }
 
     .hall-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 24px;
+        border-top: 1px solid var(--hairline);
+        border-left: 1px solid var(--hairline);
     }
 
     .hall-card {
-        background: #ffffff;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 30px;
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.03);
+        background: var(--ivory);
+        border-right: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--hairline);
+        padding: 36px;
         display: flex;
         flex-direction: column;
         gap: 12px;
     }
 
     .hall-tag {
-        align-self: flex-start;
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--maroon);
-        background: rgba(122, 12, 12, 0.08);
-        padding: 5px 12px;
-        border-radius: 999px;
+        letter-spacing: 0.16em;
+        color: var(--gold);
     }
 
     .hall-card h2 {
+        font-family: var(--font-serif);
         margin: 0;
-        font-size: 22px;
-        font-weight: 700;
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--espresso);
     }
 
     .hall-card p {
         margin: 0;
-        color: var(--muted);
+        color: var(--stone);
         font-size: 15px;
     }
 
     .hall-list {
-        margin: 6px 0 0;
+        margin: 8px 0 0;
         padding-left: 18px;
-        color: var(--text);
+        color: var(--espresso);
         font-size: 14px;
         display: flex;
         flex-direction: column;
@@ -81,11 +79,11 @@
     }
 
     .cta-box {
-        margin-top: 48px;
-        background: var(--ivory);
-        border: 1px solid var(--border);
+        margin-top: 56px;
+        background: var(--sand);
+        border: 1px solid var(--hairline);
         border-radius: var(--radius);
-        padding: 36px;
+        padding: 40px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -101,6 +99,7 @@
 
 {% block content %}
 <div class="page-banner">
+    <div class="eyebrow">Spaces &amp; Amenities</div>
     <h1>Halls &amp; Facilities</h1>
     <p>Two versatile event spaces — Main Hall and Side Hall — tailored for weddings, receptions, and family celebrations.</p>
 </div>
@@ -111,9 +110,9 @@
             <img src="{% static 'events/images/hero-hall.jpg' %}" alt="Kannaiya Muthammal Thirumana Maligai">
             <div class="venue-showcase-body">
                 <div class="eyebrow">Our Venue</div>
-                <h2 style="margin:0 0 12px;font-size:26px;">Kannaiya Muthammal Thirumana Maligai</h2>
-                <p style="margin:0 0 18px;color:var(--muted);font-size:15px;">
-                    Thoughtfully designed with two distinct halls under one roof — the grand <strong>Main Hall</strong> for large weddings and receptions, and the <strong>Side Hall</strong> for intimate functions, engagements, and simultaneous events.
+                <h2 class="section-title" style="font-size:32px;">Kannaiya Muthammal Thirumana Maligai</h2>
+                <p style="margin:0 0 24px;color:var(--stone);font-size:15px;">
+                    Thoughtfully arranged with two distinct halls under one roof — the grand <strong>Main Hall</strong> for weddings and receptions, and the <strong>Side Hall</strong> for intimate functions, engagements, and simultaneous celebrations.
                 </p>
                 <a href="{% url 'availability' %}" class="btn btn-maroon">Check Hall Availability</a>
             </div>
@@ -121,7 +120,7 @@
 
         <div class="hall-grid">
             <div class="hall-card">
-                <span class="hall-tag">Primary Mandapam</span>
+                <span class="hall-tag">01 &middot; Primary Mandapam</span>
                 <h2>Main Hall</h2>
                 <p>Our grand, spacious wedding hall designed with clear sightlines to the ceremonial stage, bright lighting, and comfortable seating for large gatherings.</p>
                 <ul class="hall-list">
@@ -132,7 +131,7 @@
             </div>
 
             <div class="hall-card">
-                <span class="hall-tag">Secondary Hall</span>
+                <span class="hall-tag">02 &middot; Secondary Hall</span>
                 <h2>Side Hall</h2>
                 <p>A clean, welcoming hall ideal for betrothals, birthday celebrations, baby showers, or hosting a second simultaneous event.</p>
                 <ul class="hall-list">
@@ -143,7 +142,7 @@
             </div>
 
             <div class="hall-card">
-                <span class="hall-tag">Dining</span>
+                <span class="hall-tag">03 &middot; Dining</span>
                 <h2>Dining Hall &amp; Kitchen</h2>
                 <p>Dedicated dining area built to serve traditional banana-leaf meals and buffet spreads smoothly and hygienically.</p>
                 <ul class="hall-list">
@@ -154,8 +153,8 @@
             </div>
 
             <div class="hall-card">
-                <span class="hall-tag">Suites &amp; Support</span>
-                <h2>Bride &amp; Groom Rooms &amp; Amenities</h2>
+                <span class="hall-tag">04 &middot; Suites &amp; Support</span>
+                <h2>Bridal Suites &amp; Amenities</h2>
                 <p>Private dressing rooms and essential infrastructure to keep your celebration running smoothly from morning to night.</p>
                 <ul class="hall-list">
                     <li>Attached washrooms &amp; dressing mirrors</li>
@@ -167,8 +166,8 @@
 
         <div class="cta-box">
             <div>
-                <h3 style="margin:0 0 6px;font-size:20px;">Planning an upcoming function?</h3>
-                <p style="margin:0;color:var(--muted);font-size:15px;">Check open dates for the Main Hall or Side Hall and reach out via WhatsApp or call.</p>
+                <h3 style="font-family:var(--font-serif);margin:0 0 6px;font-size:26px;">Planning an upcoming function?</h3>
+                <p style="margin:0;color:var(--stone);font-size:15px;">Check open dates for the Main Hall or Side Hall and reach out via WhatsApp or call.</p>
             </div>
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
                 <a href="{% url 'availability' %}" class="btn btn-maroon">Check Availability</a>
