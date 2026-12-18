@@ -132,13 +132,12 @@
             flex-direction: column;
         }
 
+        .mobile-header-wrap {
+            display: none;
+        }
+
         .mobile-bar {
             display: none;
-            background: #ffffff;
-            border-bottom: 1px solid var(--border);
-            padding: 12px 18px;
-            align-items: center;
-            justify-content: space-between;
         }
 
         .main-content {
@@ -209,24 +208,99 @@
         .btn-danger:hover { background: rgba(94, 25, 25, 0.12); }
 
         @media (max-width: 900px) {
+            body { padding-top: 162px; }
             .layout { flex-direction: column; }
-            .mobile-bar { display: flex; }
+            .mobile-header-wrap {
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 100;
+                pointer-events: none;
+            }
+            .mobile-brand {
+                position: relative;
+                z-index: 2;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 102px;
+                padding: 12px 18px;
+                background: #faf7f2;
+                border-bottom: 1px solid var(--border);
+                pointer-events: auto;
+            }
+            .mobile-brand img {
+                height: 78px;
+                width: auto;
+                display: block;
+            }
+            .mobile-actions {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 60px;
+                padding: 0 18px;
+                gap: 12px;
+                background: rgba(250, 247, 242, 0.98);
+                border-bottom: 1px solid var(--border);
+                pointer-events: auto;
+                will-change: transform;
+                transform: translate3d(0, 0, 0);
+                transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .mobile-actions.retracted {
+                transform: translate3d(0, -100%, 0);
+                pointer-events: none;
+            }
+            .mobile-admin-btn {
+                background: var(--maroon);
+                color: #faf7f2;
+                text-decoration: none;
+                font-size: 12.5px;
+                font-weight: 600;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                padding: 10px 18px;
+                border-radius: var(--radius);
+            }
             .sidebar {
-                display: none;
+                display: flex;
+                position: fixed;
+                top: 162px;
+                left: 0;
+                right: 0;
+                z-index: 99;
                 width: 100%;
                 height: auto;
-                position: static;
                 border-right: none;
-                border-bottom: 1px solid var(--border);
-                padding: 10px 14px;
+                border-bottom: 1px solid transparent;
+                padding: 0 18px;
+                max-height: 0;
+                opacity: 0;
+                transform: translateY(-6px);
+                overflow: hidden;
+                pointer-events: none;
+                transition: max-height 0.28s ease, opacity 0.22s ease, transform 0.24s ease, padding 0.24s ease, border-color 0.24s ease;
             }
-            .sidebar.open { display: flex; }
+            .sidebar.open {
+                max-height: 440px;
+                opacity: 1;
+                transform: translateY(0);
+                padding: 12px 18px 18px;
+                pointer-events: auto;
+                border-bottom-color: var(--border);
+            }
             .sidebar-brand { display: none; }
             .main-content { padding: 20px 16px; }
         }
 
         @media print {
-            .sidebar, .mobile-bar, .no-print { display: none !important; }
+            .sidebar, .mobile-bar, .mobile-header-wrap, .no-print { display: none !important; }
+            body { padding-top: 0 !important; }
             body, .layout, .main-wrap, .main-content {
                 background: #ffffff !important;
                 padding: 0 !important;
@@ -239,12 +313,14 @@
 </head>
 <body>
 <div class="layout">
-    <div class="mobile-bar">
-        <div style="display:flex;align-items:center;gap:10px;font-weight:700;">
-            <img src="{% static 'events/images/logo.png' %}" alt="Logo" style="height:36px;width:auto;">
-            <span>Maligai Admin</span>
+    <div class="mobile-header-wrap">
+        <a href="{% url 'admin_dashboard' %}" class="mobile-brand">
+            <img src="{% static 'events/images/logo.png' %}" alt="Kannaiya Muthammal Thirumana Maligai">
+        </a>
+        <div class="mobile-actions" id="mobileActions">
+            <a href="{% url 'admin_dashboard' %}" class="mobile-admin-btn">Admin</a>
+            <button type="button" class="btn" id="sideToggle" aria-label="Toggle menu" style="padding:8px 13px;">&#9776;</button>
         </div>
-        <button type="button" class="btn" id="sideToggle">&#9776; Menu</button>
     </div>
 
     <aside class="sidebar" id="sidebar">
@@ -291,8 +367,56 @@
 (() => {
     const toggle = document.getElementById("sideToggle");
     const sidebar = document.getElementById("sidebar");
+    const mobileActions = document.getElementById("mobileActions");
     if (toggle && sidebar) {
         toggle.addEventListener("click", () => sidebar.classList.toggle("open"));
+    }
+
+    if (mobileActions) {
+        let lastY = window.scrollY || window.pageYOffset;
+        let anchorY = lastY;
+        let ticking = false;
+
+        function handleScroll() {
+            ticking = false;
+            if (window.innerWidth > 900) return;
+
+            const currentY = Math.max(0, window.scrollY || window.pageYOffset);
+            const menuOpen = sidebar && sidebar.classList.contains("open");
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+            if (currentY <= 40 || menuOpen) {
+                mobileActions.classList.remove("retracted");
+                anchorY = currentY;
+                lastY = currentY;
+                return;
+            }
+
+            if (maxScroll > 0 && currentY >= maxScroll - 10) {
+                lastY = currentY;
+                return;
+            }
+
+            if ((currentY > lastY && anchorY > lastY) || (currentY < lastY && anchorY < lastY)) {
+                anchorY = lastY;
+            }
+
+            const delta = currentY - anchorY;
+            if (delta > 24) {
+                mobileActions.classList.add("retracted");
+            } else if (delta < -24) {
+                mobileActions.classList.remove("retracted");
+            }
+
+            lastY = currentY;
+        }
+
+        window.addEventListener("scroll", () => {
+            if (!ticking) {
+                window.requestAnimationFrame(handleScroll);
+                ticking = true;
+            }
+        }, { passive: true });
     }
 })();
 </script>
