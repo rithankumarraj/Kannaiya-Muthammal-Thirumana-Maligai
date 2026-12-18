@@ -532,8 +532,8 @@
                     <div class="field">
                         <label for="hallInput">Hall</label>
                         <select id="hallInput" style="font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:#fafafa;">
-                            <option value="hall1">Hall 1</option>
-                            <option value="hall2">Hall 2</option>
+                            <option value="hall1">Main Hall</option>
+                            <option value="hall2">Side Hall</option>
                         </select>
                     </div>
                 </div>
@@ -864,8 +864,8 @@
             const chipsWrap = card.querySelector(".hall-chips");
             if (slot.key !== "custom") {
                 [
-                    { key: "hall1", label: "Hall 1", ev: hall1Ev },
-                    { key: "hall2", label: "Hall 2", ev: hall2Ev }
+                    { key: "hall1", label: "Main Hall", ev: hall1Ev },
+                    { key: "hall2", label: "Side Hall", ev: hall2Ev }
                 ].forEach(h => {
                     const chip = document.createElement("button");
                     chip.type = "button";

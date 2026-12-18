@@ -135,7 +135,7 @@
 {% block content %}
 <div class="page-banner">
     <h1>Check Availability</h1>
-    <p>Enter your preferred event date to check Hall 1 and Hall 2 availability instantly.</p>
+    <p>Enter your preferred event date to check Main Hall and Side Hall availability instantly.</p>
 </div>
 
 <section class="section">
@@ -242,12 +242,12 @@
         resultHeading.textContent = humanDate;
         resultSub.textContent = bookings.length
             ? "Here is the current session availability for both halls:"
-            : "Both Hall 1 and Hall 2 are completely available on this date!";
+            : "Both Main Hall and Side Hall are completely available on this date!";
 
         resultGrid.innerHTML = "";
         [
-            { key: "hall1", title: "Hall 1" },
-            { key: "hall2", title: "Hall 2" }
+            { key: "hall1", title: "Main Hall" },
+            { key: "hall2", title: "Side Hall" }
         ].forEach(hall => {
             const hallBookings = bookings.filter(b => (b.hall || "hall1") === hall.key);
             const box = document.createElement("div");

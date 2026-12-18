@@ -15,8 +15,8 @@ class Event(models.Model):
     ]
 
     HALL_CHOICES = [
-        ("hall1", "Hall 1"),
-        ("hall2", "Hall 2"),
+        ("hall1", "Main Hall"),
+        ("hall2", "Side Hall"),
     ]
 
     title = models.CharField(max_length=200)
