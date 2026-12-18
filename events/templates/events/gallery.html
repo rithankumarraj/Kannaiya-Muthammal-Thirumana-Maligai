@@ -88,29 +88,17 @@
 <section class="section">
     <div class="container">
         <div class="gallery-grid" id="galleryGrid">
-            <div class="gallery-card" data-src="{% static 'events/images/hero-stage.jpg' %}">
-                <img src="{% static 'events/images/hero-stage.jpg' %}" alt="Main Mandapam Stage">
-                <div class="gallery-meta">
-                    <p class="gallery-meta-title">Main Mandapam Stage</p>
-                    <p class="gallery-meta-date">Main Hall</p>
-                </div>
-            </div>
-
-            <div class="gallery-card" data-src="{% static 'events/images/hero-hall.jpg' %}">
-                <img src="{% static 'events/images/hero-hall.jpg' %}" alt="Kannaiya Muthammal Thirumana Maligai">
-                <div class="gallery-meta">
-                    <p class="gallery-meta-title">Kannaiya Muthammal Thirumana Maligai</p>
-                    <p class="gallery-meta-date">Venue Exterior</p>
-                </div>
-            </div>
-
             {% for photo in photos %}
-            <div class="gallery-card" data-src="{{ photo.image.url }}">
-                <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Gallery Photo' }}">
+            <div class="gallery-card" data-src="{{ photo.display_url }}">
+                <img src="{{ photo.display_url }}" alt="{{ photo.caption|default:'Gallery Photo' }}">
                 <div class="gallery-meta">
                     <p class="gallery-meta-title">{{ photo.caption|default:photo.event.title|default:"Celebration Moment" }}</p>
-                    <p class="gallery-meta-date">{% if photo.event %}{{ photo.event.date|date:"F j, Y" }}{% else %}{{ photo.uploaded_at|date:"F j, Y" }}{% endif %}</p>
+                    <p class="gallery-meta-date">{% if photo.subcaption %}{{ photo.subcaption }}{% elif photo.event %}{{ photo.event.date|date:"F j, Y" }}{% else %}{{ photo.uploaded_at|date:"F j, Y" }}{% endif %}</p>
                 </div>
+            </div>
+            {% empty %}
+            <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--stone);border:1px solid var(--hairline);border-radius:var(--radius);background:var(--surface);">
+                No gallery photos available at the moment.
             </div>
             {% endfor %}
         </div>

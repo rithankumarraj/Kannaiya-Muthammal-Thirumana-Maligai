@@ -1,4 +1,5 @@
 from django.db import models
+from django.templatetags.static import static
 
 
 class Event(models.Model):
@@ -56,8 +57,10 @@ class EventPhoto(models.Model):
     event = models.ForeignKey(
         Event, on_delete=models.CASCADE, related_name="photos", null=True, blank=True
     )
-    image = models.ImageField(upload_to="event_photos/%Y/%m/")
+    image = models.ImageField(upload_to="event_photos/%Y/%m/", blank=True, null=True)
+    static_path = models.CharField(max_length=255, blank=True)
     caption = models.CharField(max_length=200, blank=True)
+    subcaption = models.CharField(max_length=200, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -66,11 +69,20 @@ class EventPhoto(models.Model):
     def __str__(self):
         return f"Photo for {self.event.title}" if self.event else (self.caption or "Gallery Photo")
 
+    @property
+    def display_url(self):
+        if self.image:
+            return self.image.url
+        if self.static_path:
+            return static(self.static_path)
+        return ""
+
     def to_dict(self):
         return {
             "id": self.id,
-            "url": self.image.url if self.image else "",
+            "url": self.display_url,
             "caption": self.caption,
+            "subcaption": self.subcaption,
         }
 
 

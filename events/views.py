@@ -205,12 +205,18 @@ def admin_photos(request):
     if request.method == "POST":
         event_id = request.POST.get("event_id") or None
         caption = (request.POST.get("caption") or "").strip()
+        subcaption = (request.POST.get("subcaption") or "").strip()
         linked_event = Event.objects.filter(pk=event_id).first() if event_id else None
         for uploaded in request.FILES.getlist("photos"):
-            EventPhoto.objects.create(event=linked_event, image=uploaded, caption=caption)
+            EventPhoto.objects.create(
+                event=linked_event,
+                image=uploaded,
+                caption=caption,
+                subcaption=subcaption,
+            )
         return redirect("admin_photos")
 
-    photos = EventPhoto.objects.select_related("event").order_by("-uploaded_at")
+    photos = EventPhoto.objects.select_related("event").order_by("-uploaded_at", "-id")
     events = Event.objects.order_by("-date")
     return render(
         request,
@@ -221,6 +227,22 @@ def admin_photos(request):
             "events": events,
         },
     )
+
+
+@_require_staff
+@require_http_methods(["POST"])
+def api_photo_update(request, photo_id):
+    """Update caption and subcaption of a gallery photo."""
+    photo = get_object_or_404(EventPhoto, pk=photo_id)
+    try:
+        data = json.loads(request.body.decode("utf-8") or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON."}, status=400)
+
+    photo.caption = (data.get("caption") or "").strip()
+    photo.subcaption = (data.get("subcaption") or "").strip()
+    photo.save(update_fields=["caption", "subcaption"])
+    return JsonResponse({"photo": photo.to_dict()})
 
 
 @_require_staff

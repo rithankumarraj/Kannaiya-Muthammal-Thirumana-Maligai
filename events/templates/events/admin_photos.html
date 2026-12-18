@@ -8,13 +8,13 @@
         background: #ffffff;
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 22px;
+        padding: 24px;
         margin-bottom: 24px;
     }
 
-    .form-row {
+    .form-row-3 {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1fr 1fr;
         gap: 14px;
         margin-bottom: 14px;
     }
@@ -26,8 +26,10 @@
     }
 
     .field label {
-        font-size: 12.5px;
+        font-size: 11.5px;
         font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         color: var(--muted);
     }
 
@@ -42,10 +44,15 @@
         outline: none;
     }
 
+    .field input:focus, .field select:focus {
+        border-color: var(--maroon);
+        background: #ffffff;
+    }
+
     .dropzone {
         border: 1.5px dashed var(--gold);
         border-radius: var(--radius);
-        padding: 24px;
+        padding: 22px;
         text-align: center;
         cursor: pointer;
         background: var(--ivory);
@@ -63,8 +70,8 @@
 
     .gallery-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 18px;
     }
 
     .photo-card {
@@ -72,6 +79,8 @@
         border: 1px solid var(--border);
         border-radius: var(--radius);
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
     }
 
     .photo-card img {
@@ -82,18 +91,49 @@
         cursor: zoom-in;
     }
 
-    .photo-meta {
-        padding: 10px 12px;
+    .photo-edit-body {
+        padding: 14px;
         display: flex;
-        align-items: center;
-        justify-content: space-between;
+        flex-direction: column;
         gap: 8px;
+        border-top: 1px solid var(--border);
+    }
+
+    .photo-edit-body input {
+        width: 100%;
+        font-family: inherit;
+        font-size: 13.5px;
+        padding: 7px 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--ivory);
+        color: var(--text);
+        outline: none;
+    }
+
+    .photo-edit-body input:focus {
+        border-color: var(--maroon);
+        background: #ffffff;
+    }
+
+    .photo-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+    }
+
+    .save-status {
+        font-size: 12px;
+        color: var(--green);
+        font-weight: 600;
     }
 
     .lightbox {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.85);
+        background: rgba(18, 13, 11, 0.88);
         display: none;
         align-items: center;
         justify-content: center;
@@ -102,10 +142,10 @@
     }
 
     .lightbox.open { display: flex; }
-    .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 12px; }
+    .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: var(--radius); }
 
-    @media (max-width: 720px) {
-        .form-row { grid-template-columns: 1fr; }
+    @media (max-width: 820px) {
+        .form-row-3 { grid-template-columns: 1fr; }
     }
 </style>
 {% endblock %}
@@ -113,25 +153,29 @@
 {% block content %}
 <div class="page-header">
     <h1>Gallery Photos</h1>
-    <p>Upload and manage photos shown on the public Gallery page.</p>
+    <p>Upload, edit captions &amp; subcaptions, or remove photos shown on the public Gallery page.</p>
 </div>
 
 <div class="upload-card">
     <form method="post" enctype="multipart/form-data" id="galleryUploadForm">
         {% csrf_token %}
-        <div class="form-row">
+        <div class="form-row-3">
             <div class="field">
-                <label for="eventSelect">Link to Booked Event (Optional)</label>
+                <label for="eventSelect">Booked Event (Optional)</label>
                 <select name="event_id" id="eventSelect">
-                    <option value="">General Gallery (No specific event)</option>
+                    <option value="">General Gallery</option>
                     {% for ev in events %}
                     <option value="{{ ev.id }}">{{ ev.date|date:"M j, Y" }} — {{ ev.title }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="field">
-                <label for="captionInput">Photo Caption (Optional)</label>
-                <input type="text" name="caption" id="captionInput" placeholder="e.g. Stage Decoration, Dining Setup">
+                <label for="captionInput">Caption (Optional)</label>
+                <input type="text" name="caption" id="captionInput" placeholder="e.g. Main Mandapam Stage">
+            </div>
+            <div class="field">
+                <label for="subcaptionInput">Subcaption (Optional)</label>
+                <input type="text" name="subcaption" id="subcaptionInput" placeholder="e.g. Main Hall">
             </div>
         </div>
 
@@ -149,21 +193,27 @@
 <div class="gallery-grid">
     {% for photo in photos %}
     <div class="photo-card" data-photo-id="{{ photo.id }}">
-        <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Gallery Photo' }}" class="zoomable">
-        <div class="photo-meta">
-            <div style="min-width:0;">
-                <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                    {{ photo.caption|default:photo.event.title|default:"Gallery Photo" }}
-                </div>
-                <div style="font-size:11.5px;color:var(--muted);">
-                    {% if photo.event %}{{ photo.event.date|date:"M j, Y" }}{% else %}{{ photo.uploaded_at|date:"M j, Y" }}{% endif %}
+        <img src="{{ photo.display_url }}" alt="{{ photo.caption|default:'Gallery Photo' }}" class="zoomable">
+        <div class="photo-edit-body">
+            <div class="field">
+                <label>Caption</label>
+                <input type="text" class="edit-caption" value="{{ photo.caption }}" placeholder="Enter caption">
+            </div>
+            <div class="field">
+                <label>Subcaption</label>
+                <input type="text" class="edit-subcaption" value="{{ photo.subcaption }}" placeholder="Enter subcaption">
+            </div>
+            <div class="photo-actions">
+                <span class="save-status"></span>
+                <div style="display:flex;gap:6px;margin-left:auto;">
+                    <button type="button" class="btn btn-primary save-photo-btn" data-id="{{ photo.id }}" style="padding:6px 12px;font-size:12px;">Save</button>
+                    <button type="button" class="btn btn-danger delete-photo-btn" data-id="{{ photo.id }}" style="padding:6px 12px;font-size:12px;">Delete</button>
                 </div>
             </div>
-            <button type="button" class="btn btn-danger delete-photo-btn" data-id="{{ photo.id }}" style="padding:5px 10px;font-size:12px;">Delete</button>
         </div>
     </div>
     {% empty %}
-    <div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:28px;text-align:center;color:var(--muted);">
+    <div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted);">
         No gallery photos uploaded yet. Use the form above to add photos!
     </div>
     {% endfor %}
@@ -197,6 +247,27 @@
         if (photosInput.files.length) {
             dropLabel.textContent = `${photosInput.files.length} photo(s) selected`;
         }
+    });
+
+    document.querySelectorAll(".save-photo-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            const id = btn.dataset.id;
+            const card = document.querySelector(`[data-photo-id="${id}"]`);
+            const caption = card.querySelector(".edit-caption").value;
+            const subcaption = card.querySelector(".edit-subcaption").value;
+            const status = card.querySelector(".save-status");
+
+            status.textContent = "Saving...";
+            const res = await fetch(`/admin/photos/api/${id}/`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": CSRF_TOKEN
+                },
+                body: JSON.stringify({ caption, subcaption })
+            });
+            status.textContent = res.ok ? "Saved" : "Error";
+        });
     });
 
     document.querySelectorAll(".delete-photo-btn").forEach(btn => {

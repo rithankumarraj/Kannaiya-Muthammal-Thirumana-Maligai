@@ -354,7 +354,7 @@
             {% if recent_photos %}
                 {% for photo in recent_photos|slice:":3" %}
                 <div class="gallery-strip-item">
-                    <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Celebration Moment' }}">
+                    <img src="{{ photo.display_url }}" alt="{{ photo.caption|default:'Celebration Moment' }}">
                 </div>
                 {% endfor %}
             {% else %}
